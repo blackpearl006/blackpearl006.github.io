@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Presenter Console · Universal Brain Model &amp; BPD</title>
+  <style>
+    @font-face {
+      font-family: "Inter";
+      src: url("assets/inter-latin-wght-normal.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      --bg: #070a12;
+      --panel: #0e1422;
+      --panel-2: #131b2e;
+      --border: rgba(255, 255, 255, 0.11);
+      --border-hi: rgba(255, 255, 255, 0.24);
+      --ink: #f5f7fc;
+      --ink-2: #a5b1c8;
+      --ink-3: #6f7c96;
+      --eeg: #5aa2ff;
+      --meg: #2fd3bb;
+      --fnirs: #fb9a50;
+      --fmri: #f472b6;
+      --notes-size: 20px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+    .shell {
+      display: grid;
+      grid-template-rows: 58px 1fr 56px;
+      height: 100vh;
+      gap: 12px;
+      padding: 12px 16px;
+    }
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .slide-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: rgba(90, 162, 255, 0.18);
+      border: 1px solid rgba(90, 162, 255, 0.45);
+      color: #cfe3ff;
+      white-space: nowrap;
+    }
+    .slide-pill.is-backup {
+      background: rgba(251, 154, 80, 0.18);
+      border-color: rgba(251, 154, 80, 0.5);
+      color: #fed7aa;
+    }
+    .act-pill {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--meg);
+      white-space: nowrap;
+    }
+    .cur-title {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .clocks {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+    .clock-box {
+      text-align: right;
+      line-height: 1.15;
+    }
+    .clock-lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-3);
+      font-weight: 700;
+    }
+    .clock-val {
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .clock-val.elapsed { color: var(--meg); }
+
+    /* Main Split */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.02fr 1fr;
+      gap: 14px;
+      min-height: 0;
+    }
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+    .preview-card {
+      flex: 1.25;
+      min-height: 0;
+      background: #04060c;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--ink-2);
+    }
+    .iframe-stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: #05070d;
+    }
+    .iframe-stage iframe {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 1440px;
+      height: 900px;
+      border: 0;
+      pointer-events: none;
+      transform-origin: center center;
+    }
+    .next-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .next-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .next-preview-notes {
+      font-size: 13px;
+      color: var(--ink-2);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Right Column: Large Speaker Notes */
+    .notes-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .notes-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 22px;
+      font-size: var(--notes-size);
+      line-height: 1.62;
+      color: #edf2ff;
+      white-space: pre-wrap;
+    }
+    .notes-empty {
+      color: var(--ink-3);
+      font-style: italic;
+    }
+
+    /* Bottom Strip: Controls + Quick Slide Jump */
+    .bottombar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.13); border-color: var(--border-hi); }
+    .btn.primary {
+      background: rgba(90, 162, 255, 0.22);
+      border-color: rgba(90, 162, 255, 0.55);
+      color: #fff;
+    }
+    .jump-strip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 4px 2px;
+      flex: 1;
+    }
+    .jump-dot {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 5px;
+      border-radius: 7px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .jump-dot:hover { border-color: var(--border-hi); color: #fff; }
+    .jump-dot.is-backup { border-style: dashed; color: #fed7aa; }
+    .jump-dot.is-cur {
+      background: var(--eeg);
+      border-color: var(--eeg);
+      color: #05070d;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--meg);
+      margin-right: 6px;
+    }
+    .status-dot.off { background: var(--fnirs); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="slide-pill" id="p-slide-pill">SLIDE 1 / 31</span>
+        <span class="act-pill" id="p-act">Opening</span>
+        <span class="cur-title" id="p-title">Connecting to Presentation…</span>
+      </div>
+      <div class="clocks">
+        <div class="clock-box">
+          <div class="clock-lbl">Talk Elapsed</div>
+          <div class="clock-val elapsed" id="p-elapsed">00:00</div>
+        </div>
+        <div class="clock-box">
+          <div class="clock-lbl">Local Time</div>
+          <div class="clock-val" id="p-wall">--:--</div>
+        </div>
+        <button class="btn" id="p-reset-timer" title="Reset talk timer">Reset Timer</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <div class="left-col">
+        <section class="preview-card">
+          <div class="card-hdr">
+            <span><span class="status-dot off" id="p-sync-dot"></span>Live Audience Slide</span>
+            <span id="p-sync-txt">Waiting for main deck…</span>
+          </div>
+          <div class="iframe-stage" id="p-stage">
+            <iframe id="p-iframe" src="slides.html?preview=1#1" title="Current slide preview"></iframe>
+          </div>
+        </section>
+
+        <section class="next-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.1em; color:var(--fnirs);">Up Next</span>
+            <span id="p-next-act" style="font-size:11.5px; color:var(--ink-3); font-weight:600;"></span>
+          </div>
+          <div class="next-title" id="p-next-title">—</div>
+          <div class="next-preview-notes" id="p-next-notes"></div>
+        </section>
+      </div>
+
+      <section class="notes-panel">
+        <div class="card-hdr">
+          <span>Speaker Notes</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="btn" id="p-font-down" style="padding:3px 9px; font-size:12px;">A−</button>
+            <button class="btn" id="p-font-up" style="padding:3px 9px; font-size:12px;">A+</button>
+          </div>
+        </div>
+        <div class="notes-scroll" id="p-notes">Open this window by pressing <strong>P</strong> inside <code>slides.html</code> to sync slides automatically.</div>
+      </section>
+    </main>
+
+    <footer class="bottombar">
+      <div style="display:flex; gap:8px; flex-shrink:0;">
+        <button class="btn" id="p-prev">← Prev</button>
+        <button class="btn primary" id="p-next">Next →</button>
+      </div>
+      <div class="jump-strip" id="p-jumps" aria-label="Quick slide jump"></div>
+      <span style="font-size:11.5px; color:var(--ink-3); white-space:nowrap;">Keys: ← / → / Space</span>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const slidePill = document.getElementById("p-slide-pill");
+      const actEl = document.getElementById("p-act");
+      const titleEl = document.getElementById("p-title");
+      const elapsedEl = document.getElementById("p-elapsed");
+      const wallEl = document.getElementById("p-wall");
+      const syncDot = document.getElementById("p-sync-dot");
+      const syncTxt = document.getElementById("p-sync-txt");
+      const stageEl = document.getElementById("p-stage");
+      const iframe = document.getElementById("p-iframe");
+      const nextActEl = document.getElementById("p-next-act");
+      const nextTitleEl = document.getElementById("p-next-title");
+      const nextNotesEl = document.getElementById("p-next-notes");
+      const notesEl = document.getElementById("p-notes");
+      const jumpsEl = document.getElementById("p-jumps");
+
+      let timerStart = Date.now();
+      let currentIdx = 0;
+      let builtJumps = false;
+      let iframeReady = false;
+      let notesPx = 20;
+
+      // Scale 1440x900 live slide iframe cleanly into preview box
+      function fitIframe() {
+        const r = stageEl.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const scale = Math.min(r.width / 1440, r.height / 900);
+        iframe.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(4)})`;
+      }
+      new ResizeObserver(fitIframe).observe(stageEl);
+      window.addEventListener("resize", fitIframe);
+      fitIframe();
+
+      iframe.addEventListener("load", () => {
+        iframeReady = true;
+        try { iframe.contentWindow.postMessage({ type: "previewGoto", index: currentIdx }, "*"); } catch (_) {}
+      });
+
+      // Dual-channel sync: opener postMessage (works on file://) + BroadcastChannel
+      let bc = null;
+      try {
+        if (typeof BroadcastChannel !== "undefined") {
+          bc = new BroadcastChannel("ubm_deck_sync_v2");
+          bc.onmessage = (ev) => onDeckMsg(ev.data);
+        }
+      } catch (_) {}
+
+      function sendToDeck(msg) {
+        if (window.opener && !window.opener.closed) {
+          try { window.opener.postMessage(msg, "*"); } catch (_) {}
+        }
+        if (bc) {
+          try { bc.postMessage(msg); } catch (_) {}
+        }
+      }
+
+      function onDeckMsg(msg) {
+        if (!msg || msg.type !== "state") return;
+        currentIdx = msg.index;
+        timerStart = msg.timerStart || timerStart;
+
+        syncDot.classList.remove("off");
+        syncTxt.textContent = "Synced with audience screen";
+
+        slidePill.className = "slide-pill" + (msg.isBackup ? " is-backup" : "");
+        slidePill.textContent = msg.isBackup
+          ? `BACKUP ${msg.label} (${msg.index + 1}/${msg.total})`
+          : `SLIDE ${msg.index + 1} / ${msg.mainCount}`;
+        actEl.textContent = msg.act || "";
+        titleEl.textContent = msg.title || "";
+
+        notesEl.textContent = msg.notes || "(No speaker notes on this slide)";
+        notesEl.classList.toggle("notes-empty", !msg.notes);
+        notesEl.scrollTop = 0;
+
+        nextTitleEl.textContent = msg.nextIndex !== null
+          ? `${msg.nextLabel}: ${msg.nextTitle}`
+          : "End of presentation — Q&A";
+        nextActEl.textContent = msg.nextAct || "";
+        nextNotesEl.textContent = msg.nextNotes || "";
+
+        if (iframeReady) {
+          try { iframe.contentWindow.postMessage({ type: "previewGoto", index: currentIdx }, "*"); } catch (_) {}
+        }
+
+        if (!builtJumps && Array.isArray(msg.slidesMeta)) {
+          builtJumps = true;
+          jumpsEl.innerHTML = msg.slidesMeta.map((m) =>
+            `<button class="jump-dot ${m.isBackup ? "is-backup" : ""}" data-idx="${m.idx}" title="${m.label}: ${m.title}">${m.label}</button>`
+          ).join("");
+        }
+        jumpsEl.querySelectorAll(".jump-dot").forEach((b) => {
+          b.classList.toggle("is-cur", Number(b.dataset.idx) === currentIdx);
+        });
+      }
+
+      window.addEventListener("message", (ev) => onDeckMsg(ev.data));
+
+      // Controls
+      document.getElementById("p-prev").addEventListener("click", () => sendToDeck({ type: "delta", delta: -1 }));
+      document.getElementById("p-next").addEventListener("click", () => sendToDeck({ type: "delta", delta: 1 }));
+      document.getElementById("p-reset-timer").addEventListener("click", () => {
+        timerStart = Date.now();
+        sendToDeck({ type: "resetTimer" });
+        tickClocks();
+      });
+      jumpsEl.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-idx]");
+        if (!b) return;
+        sendToDeck({ type: "nav", index: Number(b.dataset.idx) });
+      });
+
+      document.getElementById("p-font-up").addEventListener("click", () => {
+        notesPx = Math.min(32, notesPx + 2);
+        document.documentElement.style.setProperty("--notes-size", `${notesPx}px`);
+      });
+      document.getElementById("p-font-down").addEventListener("click", () => {
+        notesPx = Math.max(13, notesPx - 2);
+        document.documentElement.style.setProperty("--notes-size", `${notesPx}px`);
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
+          e.preventDefault();
+          sendToDeck({ type: "delta", delta: 1 });
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          sendToDeck({ type: "delta", delta: -1 });
+        }
+      });
+
+      function tickClocks() {
+        const now = new Date();
+        wallEl.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        const sec = Math.max(0, Math.floor((Date.now() - timerStart) / 1000));
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        elapsedEl.textContent = `${m}:${s}`;
+      }
+      tickClocks();
+      setInterval(tickClocks, 1000);
+
+      // Handshake with main deck
+      sendToDeck({ type: "hello" });
+      setTimeout(() => sendToDeck({ type: "hello" }), 400);
+    })();
+  </script>
+</body>
+</html>
