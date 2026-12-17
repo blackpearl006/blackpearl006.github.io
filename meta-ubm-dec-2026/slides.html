@@ -1,0 +1,1780 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Universal Brain Model &amp; Brain Perception Decoder — ORIGAMI Lab · The Neuro</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+
+  <main class="deck" id="deck" aria-live="polite">
+
+    <!-- ===================================================================
+         SLIDE 1: INCEPTION HOOK
+         =================================================================== -->
+    <section class="slide slide-inception" data-title="Dream a Little Bigger" data-act="Opening"
+      data-notes="Start dark and let the Inception spinning top loop for 3 seconds before speaking. Hook the room: in Inception, they build shared worlds and extract ideas from a mind. This December 2026, Meta FAIR dropped two landmark papers: Universal Brain Model and Brain Perception Decoder. Today we'll walk through how they built the benchmark first (NeuralBench), harmonized 113,000 hours across 5 brain devices with clean scaling laws, and then decoded live 30-second movies — video, sound, and dialogue — from fMRI recorded right here in Montreal (CNeuroMod). And at the end, we'll separate Inception hype from real neuroscience and connect Meta's open stack directly to our work in the ORIGAMI Lab at The Neuro.">
+      <img class="inception-bg" src="assets/braincontrol.gif" alt="Spinning totem from Inception" />
+      <div class="inception-vignette"></div>
+      <div class="inception-content">
+        <div class="kicker stagger" style="color: rgba(255,255,255,0.75);">
+          <span class="dot"></span>
+          <span>Meta FAIR NeuroAI · December 2026</span>
+        </div>
+        <h1 class="inception-quote stagger">“You mustn’t be afraid to dream a little bigger, darling.”</h1>
+        <p class="inception-attr stagger">— Eames, Inception (2010)</p>
+        <div class="inception-divider stagger"></div>
+        <p class="inception-sub stagger">
+          <span class="grad-text">Universal Brain Model</span> &amp; Brain Perception Decoder
+        </p>
+        <div class="inception-meta stagger">
+          <span>ORIGAMI Lab Seminar · The Neuro (Montreal Neurological Institute-Hospital, McGill)</span>
+          <span>·</span>
+          <span>Banville et al. (2026) &amp; Careil, Raugel et al. (2026)</span>
+        </div>
+        <div class="start-hint stagger">Press Space or → to begin · Press P for Dual-Screen Presenter View</div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 2: ROADMAP (CLICKABLE ACT CARDS) + LIVE 3D HERO CONSTELLATION
+         =================================================================== -->
+    <section class="slide" data-title="Three Acts, One Story" data-act="Opening"
+      data-notes="Give the room a simple 3-act roadmap before any jargon. Notice the engineering philosophy: Meta practiced test-driven science. Act 1: build the evaluation ruler first (NeuralBench — started with EEG, expanded to all 5 devices). Act 2: harmonize 113k hours of public data and train one Universal Brain Model that scales predictably. Act 3: fine-tune UBM into Brain Perception Decoder to reconstruct 30-second movies from Montreal's CNeuroMod dataset — then tie back to ORIGAMI Lab. Note: you can click any of the 3 Act cards to jump directly during Q&A!">
+      <div class="slide-inner">
+        <div class="slide-head stagger">
+          <span class="kicker"><span class="dot"></span> Roadmap · ~35–40 min (31 slides + 3 Q&amp;A backup)</span>
+          <h2 class="title">Three acts: <span class="grad-text">Test first, unify at scale, then decode perception</span></h2>
+        </div>
+
+        <div class="body-grow grid-2-narrow">
+          <div style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+            <button class="card act-jump-card stagger" data-jump="4" style="border-left: 3px solid var(--eeg);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="badge eeg">Act I · The Ruler</span>
+                <span class="cite">Slides 5–8 →</span>
+              </div>
+              <h3 style="font-size:21px; margin-top:10px;">NeuralBench</h3>
+              <p class="subtitle" style="font-size:14px; margin-top:4px;">
+                Test-driven Neuro-AI: <strong>74 tasks</strong> (132 pairs) across 5 devices &amp; 60 models, catching timing &amp; site shortcuts.
+              </p>
+            </button>
+
+            <button class="card act-jump-card stagger" data-jump="8" style="border-left: 3px solid var(--ieeg);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="badge ieeg">Act II · The Backbone</span>
+                <span class="cite">Slides 9–21 →</span>
+              </div>
+              <h3 style="font-size:21px; margin-top:10px;">Universal Brain Model (UBM)</h3>
+              <p class="subtitle" style="font-size:14px; margin-top:4px;">
+                <strong>113,100 hours</strong> in one transformer — scaling laws, #1 on every device, clinical seizures/sleep &amp; cross-modal fusion.
+              </p>
+            </button>
+
+            <button class="card act-jump-card stagger" data-jump="21" style="border-left: 3px solid var(--fmri);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="badge fmri">Act III · The Showcase &amp; ORIGAMI</span>
+                <span class="cite">Slides 22–31 →</span>
+              </div>
+              <h3 style="font-size:21px; margin-top:10px;">Brain Perception Decoder</h3>
+              <p class="subtitle" style="font-size:14px; margin-top:4px;">
+                Decoding 30 s movies from Montreal’s <strong>CNeuroMod</strong> fMRI — plus how Meta’s stack connects to <strong>ORIGAMI Lab</strong>.
+              </p>
+            </button>
+          </div>
+
+          <div class="stagger" style="position:relative; min-height:0; display:flex; flex-direction:column;">
+            <div class="hero-stage" id="hero-stage" role="img"
+              aria-label="Live 3D constellation morphing through EEG, MEG, iEEG, fMRI, fNIRS into Universal Brain Model">
+            </div>
+            <div style="position:absolute; bottom:14px; left:16px; right:16px; display:flex; justify-content:space-between; align-items:center; pointer-events:none;">
+              <img src="assets/logos/universal-brain-model-line.svg" alt="Universal Brain Model" style="height:17px; opacity:0.88;" />
+              <span id="constellation-pill" class="badge eeg" style="background:rgba(5,7,13,0.82);">Morphing: 5 Modalities → 1 Model</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 3: ONE BRAIN, FIVE SILOED WORLDS + SPACE × TIME TOGGLE
+         =================================================================== -->
+    <section class="slide" data-title="One Brain, Five Siloed Worlds" data-act="Opening"
+      data-notes="Speak directly to the mixed room here. Everyone in ORIGAMI and The Neuro knows one or two of these devices deeply, and we all feel how fragmented neuroscience is. Toggle between the 5 live 3D WebGL heads and the Space x Time resolution map so non-imaging visitors instantly grasp why EEG/MEG see milliseconds on the outside, iEEG sees sub-millimeter electrical activity inside epilepsy patients, fMRI maps whole-brain BOLD oxygen every ~1–2 s, and fNIRS measures surface hemodynamics with light. Because every device had siloed formats and models, data-scarce MEG (1.6k h) and fNIRS (1.5k h) starved.">
+      <div class="slide-inner">
+        <div class="slide-head slide-head-row stagger">
+          <div>
+            <span class="kicker"><span class="dot"></span> The Core Problem</span>
+            <h2 class="title">One human brain — <span class="grad-text">five fragmented recording worlds</span></h2>
+          </div>
+          <div class="tabs" id="mod-view-tabs">
+            <button class="tab-btn is-on" data-mview="heads">5 Live 3D Modalities</button>
+            <button class="tab-btn" data-mview="spacetime">Space × Time Resolution</button>
+          </div>
+        </div>
+
+        <div class="body-grow" style="justify-content:space-evenly;">
+          <!-- View 1: 5 Live WebGL 3D Heads -->
+          <div id="mod-view-heads" class="devices-wrap card stagger" style="padding: 18px 20px 22px;">
+            <div class="devices" data-devices>
+              <div class="dev">
+                <div class="dev-head" data-dev="0"></div>
+                <b class="c-eeg">EEG</b>
+                <span>Electric fields at the scalp</span>
+                <div class="dev-res">ms · cm · 42.3k h</div>
+              </div>
+              <div class="dev">
+                <div class="dev-head" data-dev="1"></div>
+                <b class="c-meg">MEG</b>
+                <span>Magnetic fields around head</span>
+                <div class="dev-res">ms · ~mm–cm · 1.6k h</div>
+              </div>
+              <div class="dev">
+                <div class="dev-head" data-dev="2"></div>
+                <b class="c-ieeg">iEEG</b>
+                <span>Subdural &amp; depth electrodes</span>
+                <div class="dev-res">ms · sub-mm · 61.1k h</div>
+              </div>
+              <div class="dev">
+                <div class="dev-head" data-dev="3"></div>
+                <b class="c-fmri">fMRI</b>
+                <span>Whole-brain BOLD oxygen</span>
+                <div class="dev-res">~1–2 s · mm · 6.5k h</div>
+              </div>
+              <div class="dev">
+                <div class="dev-head" data-dev="4"></div>
+                <b class="c-fnirs">fNIRS</b>
+                <span>Cortical blood oxygen by light</span>
+                <div class="dev-res">~s · cm · 1.5k h</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- View 2: Space x Time Log-Log Resolution Plot (hidden until toggled) -->
+          <div id="mod-view-spacetime" class="card" style="display:none; padding:18px 24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <div>
+                <div style="font-size:16px; font-weight:700;">Spatial vs. Temporal Resolution Across the 5 Modalities</div>
+                <div class="cite">Bubble area reflects public pretraining hours in UBM (total 113.1k h)</div>
+              </div>
+              <span class="badge">Direct electrical/magnetic vs. hemodynamic</span>
+            </div>
+            <svg id="spacetime-svg" class="chart-svg" viewBox="0 0 920 270" style="max-height:285px;"></svg>
+          </div>
+
+          <div class="grid-3 stagger">
+            <div class="card" style="padding:15px 18px;">
+              <div style="font-size:12.5px; font-weight:700; color:var(--fnirs); text-transform:uppercase; letter-spacing:0.08em;">1 · Siloed Models</div>
+              <p style="font-size:13.5px; color:var(--ink-2); margin-top:5px; line-height:1.45;">
+                Custom architectures per device — <strong>MEG &amp; fNIRS lag behind</strong> because public datasets are 40× smaller than iEEG.
+              </p>
+            </div>
+            <div class="card" style="padding:15px 18px;">
+              <div style="font-size:12.5px; font-weight:700; color:var(--eeg); text-transform:uppercase; letter-spacing:0.08em;">2 · Siloed Benchmarks</div>
+              <p style="font-size:13.5px; color:var(--ink-2); margin-top:5px; line-height:1.45;">
+                No apples-to-apples test suite across devices — unclear whether “foundation models” even beat simple baselines.
+              </p>
+            </div>
+            <div class="card" style="padding:15px 18px;">
+              <div style="font-size:12.5px; font-weight:700; color:var(--meg); text-transform:uppercase; letter-spacing:0.08em;">3 · Ignored Context</div>
+              <p style="font-size:13.5px; color:var(--ink-2); margin-top:5px; line-height:1.45;">
+                Most prior brain models ignore <strong>what the person was seeing, hearing, or reading</strong> during the scan.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 4: NO-JARGON PRIMER — WHAT IS A FOUNDATION MODEL?
+         =================================================================== -->
+    <section class="slide" data-title="What Is a Brain Foundation Model?" data-act="Opening"
+      data-notes="Keep this 60-second primer super friendly for clinicians and non-AI colleagues. Traditionally, you collect 30 patients, train one narrow model from scratch, and throw it away. A Foundation Model flips this: let ONE general network study 113,000 hours of unlabeled brain recordings by playing a massive 'fill-in-the-blank' game (Masked Autoencoding). Click Raw -> Hide 75% -> Reconstruct live on the slide! Predicting 75% hidden patches forces the model to learn spatial, temporal, and cross-modal brain structure — which then adapts cheaply to 74+ tasks.">
+      <div class="slide-inner">
+        <div class="slide-head stagger">
+          <span class="kicker"><span class="dot"></span> 60-Second Primer · No AI Jargon</span>
+          <h2 class="title">What is a <span class="grad-text">foundation model</span> for the brain?</h2>
+          <p class="subtitle">Instead of training a throwaway model per lab study, pretrain <strong>one general brain encoder</strong> via a massive “fill-in-the-blank” game.</p>
+        </div>
+
+        <div class="body-grow grid-2">
+          <div style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+            <div class="card stagger" style="opacity:0.82;">
+              <span class="badge">Old Way · Task-Specific ML</span>
+              <div style="display:flex; align-items:center; gap:12px; margin-top:12px; font-size:14px; color:var(--ink-2);">
+                <div style="flex:1; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,0.04); text-align:center;">1 Small Cohort<br><small style="color:var(--ink-3);">30 patients</small></div>
+                <span>→</span>
+                <div style="flex:1; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,0.04); text-align:center;">Train from Scratch<br><small style="color:var(--ink-3);">narrow model</small></div>
+                <span>→</span>
+                <div style="flex:1; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,0.04); text-align:center;">1 Task Only<br><small style="color:var(--ink-3);">fails elsewhere</small></div>
+              </div>
+            </div>
+
+            <div class="card stagger" style="border-color: rgba(47,211,187,0.4); background: linear-gradient(155deg, rgba(16,22,36,0.9), rgba(47,211,187,0.07));">
+              <span class="badge meg">Foundation Model · Pretrain Once, Adapt Everywhere</span>
+              <div style="display:flex; align-items:center; gap:10px; margin-top:12px; font-size:13.5px;">
+                <div style="flex:1; padding:11px; border-radius:10px; background:rgba(90,162,255,0.12); border:1px solid rgba(90,162,255,0.3); text-align:center;"><strong>113k h Brain Data</strong><br><small style="color:var(--ink-2);">unlabeled + stimuli</small></div>
+                <span>→</span>
+                <div style="flex:1; padding:11px; border-radius:10px; background:rgba(162,131,242,0.14); border:1px solid rgba(162,131,242,0.35); text-align:center;"><strong>One Shared Encoder</strong><br><small style="color:var(--ink-2);">learns neural rules</small></div>
+                <span>→</span>
+                <div style="flex:1; padding:11px; border-radius:10px; background:rgba(47,211,187,0.14); border:1px solid rgba(47,211,187,0.35); text-align:center;"><strong>74+ Tasks</strong><br><small style="color:var(--ink-2);">seizures, sleep, vision…</small></div>
+              </div>
+              <p style="font-size:13.5px; color:var(--ink-2); margin-top:12px; line-height:1.45;">
+                <strong>Think of it like language LLMs:</strong> predicting hidden words taught GPT grammar and world knowledge. Predicting <strong>75% hidden brain patches</strong> teaches UBM spatial, temporal, and cross-modal brain dynamics.
+              </p>
+            </div>
+          </div>
+
+          <div class="card stagger" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div>
+                <div style="font-size:14px; font-weight:700;">Interactive Demo: The 75% Masking Game</div>
+                <div class="cite">Rows = brain regions / sensors · Columns = time patches (0.5 s or 2 s)</div>
+              </div>
+              <div class="tabs" id="mae-tabs">
+                <button class="tab-btn" data-mae="raw">1. Raw Signal</button>
+                <button class="tab-btn is-on" data-mae="mask">2. Hide 75%</button>
+                <button class="tab-btn" data-mae="pred">3. Reconstruct</button>
+              </div>
+            </div>
+            <div class="mae-grid" id="mae-grid" aria-label="Interactive masked brain patch grid"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+              <p id="mae-caption" style="font-size:13px; color:var(--ink-2); line-height:1.4;"></p>
+              <button class="action-btn" id="mae-shuffle" style="flex-shrink:0;">Re-mask ↻</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 5: ACT I DIVIDER — NEURALBENCH
+         =================================================================== -->
+    <section class="slide" data-title="Act I: NeuralBench" data-act="Act I · NeuralBench"
+      data-notes="Transition cleanly into Act I. Emphasize the test-driven philosophy: Meta built the testing framework FIRST (NeuralBench started as EEG-only in Banville et al., 2026, then expanded across all 5 modalities). 74 distinct tasks, 132 task-device pairs, 99 public datasets, 15,200 subjects, 17.8k eval hours, and 60 baseline models evaluated identically. Self-contained 0–100 normalized score (0 = dummy predictor, 100 = perfect) so any future lab can score a new model without re-running all 60 baselines.">
+      <div class="slide-inner">
+        <div class="act-divider">
+          <div class="act-num grad-text">01</div>
+          <span class="kicker stagger"><span class="pill">Act I of III</span> Test-Driven Neuro-AI</span>
+          <h1 class="display stagger" style="max-width: 16ch;">Build the ruler <span class="grad-text">before</span> the model: NeuralBench</h1>
+          <p class="subtitle stagger" style="max-width:64ch;">
+            Started as an EEG benchmark (<em>Banville et al., 2026</em>), now expanded to <strong>all 5 major human neuroimaging devices</strong> — the most exhaustive public validation suite in neuroscience.
+          </p>
+
+          <div class="act-kpis stagger">
+            <div class="act-kpi">
+              <div class="stat-num c-eeg">74</div>
+              <div class="stat-label">Unique cognitive &amp; clinical tasks<br><span class="cite">132 task–device pairs</span></div>
+            </div>
+            <div class="act-kpi">
+              <div class="stat-num c-meg">99</div>
+              <div class="stat-label">Public datasets harmonized<br><span class="cite">15,200 subjects · 17.8k eval h</span></div>
+            </div>
+            <div class="act-kpi">
+              <div class="stat-num c-ieeg">60</div>
+              <div class="stat-label">Models benchmarked fairly<br><span class="cite">40 foundation + 20 task-specific</span></div>
+            </div>
+            <div class="act-kpi">
+              <div class="stat-num c-fmri">0–100</div>
+              <div class="stat-label">Self-contained normalized score<br><span class="cite">0 = dummy · 100 = perfect · 3 seeds</span></div>
+            </div>
+          </div>
+
+          <div class="callout-strip stagger" style="margin-top:8px;">
+            <span><strong>Open-source infrastructure:</strong> <code>pip install neuralbench</code> — bundles <em>neuralset</em>, <em>neuralfetch</em>, <em>neuraltrain</em>, plus fast <strong>Lite suites</strong> (7 datasets/device, ρ = 0.72–0.98).</span>
+            <span class="cite">MIT License · github.com/facebookresearch/neuroai</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 6: INSIDE NEURALBENCH (INTERACTIVE EXPLORER + FIG 2b TOGGLE!)
+         =================================================================== -->
+    <section class="slide" data-title="Inside NeuralBench: 132 Pairs & Prior Benchmarks (Fig. 2b)" data-act="Act I · NeuralBench"
+      data-notes="Click any circle in the live 5x7 explorer (e.g., fMRI x Traits for normative modeling, EEG x Clinical for seizures/dementia, iEEG x Audition & language for 10 intracranial speech tasks). Then click the top-right tab to reveal Paper Figure 2b showing how NeuralBench dwarfs every prior neuroimaging benchmark in BOTH task diversity and evaluation hours (Brain4FMs, NeuroSTORM, OmniEEG-Bench, NeuralBench-EEG v1.0).">
+      <div class="slide-inner">
+        <div class="slide-head slide-head-row stagger">
+          <div>
+            <span class="kicker"><span class="dot"></span> Act I · Benchmark Scope (Paper Figure 2b)</span>
+            <h2 class="title">Every device × every cognitive &amp; clinical domain</h2>
+          </div>
+          <div class="tabs" id="nb-view-tabs">
+            <button class="tab-btn is-on" data-nbview="interactive">Interactive Task Explorer</button>
+            <button class="tab-btn" data-nbview="fig2b">Compared to Other Benchmarks (Fig. 2b)</button>
+          </div>
+        </div>
+
+        <div class="body-grow" style="min-height:0;">
+          <!-- Interactive Explorer -->
+          <div id="nb-pane-interactive" class="grid-2-wide" style="flex:1; min-height:0;">
+            <div class="card stagger" style="display:flex; flex-direction:column; justify-content:center; gap:12px;">
+              <table class="nb-matrix" id="nb-matrix" aria-label="NeuralBench task counts by device and domain"></table>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; padding-top:8px; border-top:1px solid var(--border);">
+                <span class="cite">Equal domain weighting prevents abundant categories (like BCI) from swamping clinical or trait tasks.</span>
+                <span class="cite" style="white-space:nowrap;"><strong>Total: 132 pairs</strong> (+5 Signal QC)</span>
+              </div>
+            </div>
+
+            <div class="card stagger" style="display:flex; flex-direction:column; gap:10px; min-height:0;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div>
+                  <div id="nb-inspector-title" style="font-size:18px; font-weight:700;">EEG · Clinical</div>
+                  <div id="nb-inspector-desc" class="cite" style="margin-top:2px;"></div>
+                </div>
+                <span id="nb-inspector-count" class="badge eeg">4 tasks</span>
+              </div>
+              <div class="task-pill-list" id="nb-task-list"></div>
+            </div>
+          </div>
+
+          <!-- Paper Figure 2b Comparison -->
+          <div id="nb-pane-fig2b" style="display:none; flex:1; flex-direction:column; gap:12px; min-height:0;">
+            <div class="card-light" style="flex:1; min-height:0; padding:14px 18px;">
+              <img src="assets/figs/ubm_fig2b_bench.png" alt="NeuralBench tasks, baselines, and comparison to prior benchmarks (Figure 2b)" />
+            </div>
+            <div class="callout-strip" style="font-size:13.5px;">
+              <span><strong>Scale jump:</strong> NeuralBench spans <strong>74 unique tasks</strong> and <strong>17.8k eval hours</strong> across all 5 devices — far broader than EEG-only (OmniEEG-Bench, NeuralBench-EEG v1.0) or fMRI-only (NeuroSTORM, Brain4FMs) suites.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 7: ADAPTATION PROTOCOLS + PAPER FIGURE 3d RADIAL RINGS
+         =================================================================== -->
+    <section class="slide" data-title="Why Linear Probes Mislead (Fig. 3d)" data-act="Act I · NeuralBench"
+      data-notes="Huge methodological lesson shown directly via Paper Figure 3d! Look at the radial ring on the right: the thick black curve is UBM, thin colored lines are other foundation models, dashed curve is the best task-specific CNN/Transformer. At 'Linear', almost EVERY foundation model collapses inward below the task-specific baseline (keeping <50% score) AND model rankings scramble completely (Kendall tau = 0.10 EEG, 0.07 MEG!). Switching to an Attentive Probe (frozen encoder + 4.2M attention head) immediately jumps to 70–90%, and LoRA reaches 95–100% of full finetuning!">
+      <div class="slide-inner">
+        <div class="slide-head stagger">
+          <span class="kicker"><span class="dot"></span> Act I · Evaluation Protocol Discovery (Paper Figure 3d)</span>
+          <h2 class="title">How you probe a brain model <span class="grad-text">flips the verdict</span></h2>
+        </div>
+
+        <div class="body-grow grid-2">
+          <div style="display:flex; flex-direction:column; gap:12px; justify-content:center;">
+            <div class="grid-2" style="gap:12px;">
+              <div class="card stagger" style="border-top:3px solid #f87171; padding:14px 16px;">
+                <span class="badge" style="color:#fca5a5; border-color:rgba(248,113,113,0.4);">❄️ Linear Probe</span>
+                <div class="stat-num" style="font-size:32px; color:#f87171; margin-top:8px;">&lt;50%</div>
+                <p style="font-size:12.5px; color:var(--ink-2); margin-top:6px; line-height:1.4;">Blindly pools tokens — falls below task-specific baselines on EEG, MEG &amp; fMRI.</p>
+              </div>
+              <div class="card stagger" style="border-top:3px solid var(--eeg); padding:14px 16px;">
+                <span class="badge eeg">❄️ Attentive Probe</span>
+                <div class="stat-num c-eeg" style="font-size:32px; margin-top:8px;">70–90%</div>
+                <p style="font-size:12.5px; color:var(--ink-2); margin-top:6px; line-height:1.4;">Frozen encoder + lightweight attention head (4.2M params) selects informative sensors &amp; times.</p>
+              </div>
+              <div class="card stagger" style="border-top:3px solid var(--ieeg); padding:14px 16px;">
+                <span class="badge ieeg">❄️🔥 AP + LoRA</span>
+                <div class="stat-num c-ieeg" style="font-size:32px; margin-top:8px;">95–100%</div>
+                <p style="font-size:12.5px; color:var(--ink-2); margin-top:6px; line-height:1.4;">3 epochs probe warmup + rank-8 LoRA adapters — nearly matches full finetuning cheaply.</p>
+              </div>
+              <div class="card stagger" style="border-top:3px solid var(--meg); padding:14px 16px; background:linear-gradient(160deg, rgba(16,22,36,0.9), rgba(47,211,187,0.08));">
+                <span class="badge meg">🔥 Full Finetune</span>
+                <div class="stat-num c-meg" style="font-size:32px; margin-top:8px;">100%</div>
+                <p style="font-size:12.5px; color:var(--ink-2); margin-top:6px; line-height:1.4;">Headline protocol: probe warmup prevents feature distortion, then unfreezes whole encoder.</p>
+              </div>
+            </div>
+
+            <div class="callout-strip warn stagger" style="font-size:13px;">
+              <span><strong>Ranking collapse:</strong> Linear probing ranks foundation models almost <em>independently</em> of full finetuning — Kendall <strong>τ = 0.10</strong> (EEG) &amp; <strong>τ = 0.07</strong> (MEG)!</span>
+            </div>
+          </div>
+
+          <div class="card-light stagger" style="padding:12px;">
+            <img src="assets/figs/ubm_fig3d_adapt.png" alt="Score across Linear, Attentive, LoRA, and Full Finetuning per device (Figure 3d)" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 8: NEUROINFORMATICS HONESTY CHECK — CATCHING CONFOUNDS
+         =================================================================== -->
+    <section class="slide" data-title="Catching Confounds: Timing & Site Shortcuts" data-act="Act I · NeuralBench"
+      data-notes="This slide is pure gold for ORIGAMI Lab! Two classic neuroimaging traps caught red-handed before evaluating UBM: (1) HCP-YA block-timing leakage — probes reach 85–94% BEFORE any brain response occurs just by learning run timing! NeuralBench excludes or re-splits those runs. (2) Multi-site leakage (Table S2): on ADHD-200 and ADNI, a dumb classifier given ONLY the hospital site ID — zero brain data! — gets 55.4% on ADHD and 46.1% on ADNI dementia (chance 33.3%). Once NeuralBench holds out unseen ADNI centers (36 train / 10 unseen test) and balances ADHD within site, site-only drops to chance — and ALL brain models sit at a modest 42–62%.">
+      <div class="slide-inner">
+        <div class="slide-head stagger">
+          <span class="kicker"><span class="dot"></span> Act I · Confound Auditing (Table S2 · For Neuroinformatics &amp; Clinical Folks)</span>
+          <h2 class="title">NeuralBench exposes <span class="grad-text">hidden neuroimaging shortcuts</span></h2>
+          <p class="subtitle">Before claiming breakthroughs, Meta audited two confounds that silently inflated prior fMRI foundation model papers.</p>
+        </div>
+
+        <div class="body-grow grid-2-narrow">
+          <div style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+            <div class="card stagger" style="border-left:3px solid var(--fnirs);">
+              <span class="badge fnirs">Confound 1 · Run Timing Leakage</span>
+              <h3 style="font-size:18.5px; margin-top:10px;">HCP Block Schedules Give Away Labels</h3>
+              <p style="font-size:13.5px; color:var(--ink-2); margin-top:6px; line-height:1.5;">
+                On widely reported HCP-YA block tasks, simple probes reach <strong style="color:#fff;">85–94% accuracy on windows ending <em>before</em> the stimulus response</strong> — just by memorizing run timing!
+              </p>
+              <p class="cite" style="margin-top:8px;">Fix: NeuralBench excludes leaky HCP blocks and splits IBC/motor trials so timing alone is at chance.</p>
+            </div>
+
+            <div class="card stagger" style="border-left:3px solid var(--fmri);">
+              <span class="badge fmri">Confound 2 · Multi-Site Leakage</span>
+              <h3 style="font-size:18.5px; margin-top:10px;">Site ID Alone Predicts Diagnosis</h3>
+              <p style="font-size:13.5px; color:var(--ink-2); margin-top:6px; line-height:1.5;">
+                In ADHD-200 (7 sites) &amp; ADNI (57 centers), patient ratios vary by hospital. Naive participant splits let models cheat using scanner fingerprints.
+              </p>
+              <p class="cite" style="margin-top:8px;">Fix: Within-site balancing (ADHD-200) &amp; <strong>unseen test centers</strong> (ADNI: 36 train / 10 test sites).</p>
+            </div>
+          </div>
+
+          <div class="card stagger" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="font-size:17px;">Table S2 · Site-Only Control on fMRI Clinical Tasks</h3>
+                <span class="cite">Balanced accuracy (%)</span>
+              </div>
+              <table class="clean-table" style="margin-top:10px;">
+                <thead>
+                  <tr>
+                    <th>Dataset (Sites)</th>
+                    <th class="num">Chance</th>
+                    <th class="num" style="color:var(--fnirs);">Site Only<br><span style="font-weight:400;text-transform:none;">naive split</span></th>
+                    <th class="num" style="color:var(--meg);">Site Only<br><span style="font-weight:400;text-transform:none;">NeuralBench</span></th>
+                    <th class="num">Best Model</th>
+                    <th class="num">UBM</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>ADHD-200</strong><br><span class="cite">7 / 7 sites</span></td>
+                    <td class="num">50.0%</td>
+                    <td class="num" style="color:var(--fnirs); font-weight:700;">55.4%</td>
+                    <td class="num" style="color:var(--meg); font-weight:700;">50.0%</td>
+                    <td class="num">60.7%<br><span class="cite">CortexMAE-P</span></td>
+                    <td class="num">54.0%</td>
+                  </tr>
+                  <tr>
+                    <td><strong>ADNI Dementia</strong><br><span class="cite">36 train / 10 unseen</span></td>
+                    <td class="num">33.3%</td>
+                    <td class="num" style="color:var(--fnirs); font-weight:700;">46.1%</td>
+                    <td class="num" style="color:var(--meg); font-weight:700;">33.3%</td>
+                    <td class="num">46.5%<br><span class="cite">BNT</span></td>
+                    <td class="num">42.3%</td>
+                  </tr>
+                  <tr>
+                    <td><strong>ABIDE I (ASD)</strong><br><span class="cite">24 / 24 sites</span></td>
+                    <td class="num">50.0%</td>
+                    <td class="num">51.0%</td>
+                    <td class="num" style="color:var(--meg); font-weight:700;">51.0%</td>
+                    <td class="num">61.9%<br><span class="cite">BNT</span></td>
+                    <td class="num">54.8%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout-strip good" style="font-size:13.5px;">
+              <span><strong>Sobering takeaway:</strong> Once acquisition-site shortcuts are removed, <strong>subject-level clinical fMRI diagnosis remains an open challenge</strong> for every model — validating why dataset-shift audits &amp; normative modeling matter.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 9: ACT II DIVIDER — UNIVERSAL BRAIN MODEL
+         =================================================================== -->
+    <section class="slide" data-title="Act II: Universal Brain Model" data-act="Act II · UBM"
+      data-notes="Enter Act II: the Universal Brain Model itself. 113,100 hours (~13 years) of continuous human brain activity harmonized across 526 public studies and 38,100+ participants (~196 TB). Remarkably, training the full 308M-parameter Large encoder took just 73 hours on 8 H100 GPUs (~590 GPU-hours) — university-cluster compute scale!">
+      <div class="slide-inner">
+        <div class="act-divider">
+          <div class="act-num grad-text">02</div>
+          <span class="kicker stagger"><span class="pill">Act II of III</span> Scaling Human Brain Recordings</span>
+          <div class="stagger" style="margin: 4px 0;">
+            <img src="assets/logos/universal-brain-model.svg" alt="Universal Brain Model" style="height: clamp(88px, 13.5vh, 136px); max-width: 100%;" />
+          </div>
+          <p class="subtitle stagger" style="max-width:62ch;">
+            One unified transformer trained across <strong>~13 years of human brain activity</strong> from 5 recording devices — trained in just <strong>73 hours on 8 H100 GPUs</strong>.
+          </p>
+
+          <div class="act-kpis stagger">
+            <div class="act-kpi">
+              <div class="stat-num c-ieeg">113.1k</div>
+              <div class="stat-label">Hours of brain recordings<br><span class="cite">~196 TB raw public data</span></div>
+            </div>
+            <div class="act-kpi">
+              <div class="stat-num c-eeg">526</div>
+              <div class="stat-label">Harmonized public studies<br><span class="cite">OpenNeuro, NEMAR, DABI, HCP…</span></div>
+            </div>
+            <div class="act-kpi">
+              <div class="stat-num c-fmri">38.1k</div>
+              <div class="stat-label">Human participants<br><span class="cite">across EEG, MEG, iEEG, fMRI, fNIRS</span></div>
+            </div>
+            <div class="act-kpi">
+              <div class="stat-num c-meg">308M</div>
+              <div class="stat-label">Encoder parameters (Large)<br><span class="cite">354M total · 5 sizes xtiny→large</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 10: HARMONIZING 526 STUDIES + PAPER FIGURE 1 OVERVIEW TOGGLE!
+         =================================================================== -->
+    <section class="slide" data-title="Harmonizing 526 Studies & Overview (Fig. 1)" data-act="Act II · UBM"
+      data-notes="Start on the interactive harmonization bars: show the massive raw imbalance (iEEG 61.1k h + EEG 42.3k h = 91% of hours, while MEG 1.6k h and fNIRS 1.5k h are under 1.5% each!). Click 'Training Batch Share (h^1/4)' to animate how fourth-root rebalancing lifts MEG from 1.4% to 15% and fNIRS to 9% (and lifts stimuli from 3% of hours to 25% of batches!). Also click 'Paper Fig. 1 Overview' anytime to show the full 6-step visual from page 1 of the paper showing UBM at 81–93% of the task-best ceiling across every single modality!">
+      <div class="slide-inner">
+        <div class="slide-head slide-head-row stagger">
+          <div>
+            <span class="kicker"><span class="dot"></span> Act II · Data Harmonization &amp; Overview (Paper Figure 1)</span>
+            <h2 class="title">526 studies, 196 TB — <span class="grad-text">one coordinate space</span></h2>
+          </div>
+          <div class="tabs" id="corpus-tabs">
+            <button class="tab-btn is-on" data-corpus="hours">Raw Hours (113.1k h)</button>
+            <button class="tab-btn" data-corpus="batch">Batch Share (h<sup>1/4</sup>)</button>
+            <button class="tab-btn" data-corpus="fig1">Paper Fig. 1 Overview</button>
+          </div>
+        </div>
+
+        <div class="body-grow" style="gap:16px; min-height:0;">
+          <div id="corpus-bars-pane" style="display:flex; flex-direction:column; gap:16px; flex:1; justify-content:center;">
+            <div class="card stagger" style="display:flex; flex-direction:column; gap:13px;" id="corpus-bars"></div>
+            <div class="grid-3 stagger">
+              <div class="card" style="padding:14px 17px;">
+                <div style="font-size:12px; font-weight:700; color:var(--eeg); text-transform:uppercase; letter-spacing:0.08em;">Minimal Standardized Pipelines</div>
+                <p style="font-size:13px; color:var(--ink-2); margin-top:5px; line-height:1.45;">
+                  <strong>EEG/MEG:</strong> 0.1–75 Hz, 200 Hz · <strong>iEEG:</strong> 0.1–200 Hz, 500 Hz · <strong>fNIRS:</strong> HbO/HbR, 5 Hz · <strong>fMRI:</strong> 91k fs_LR grayordinates, 1 Hz.
+                </p>
+              </div>
+              <div class="card" style="padding:14px 17px;">
+                <div style="font-size:12px; font-weight:700; color:var(--ieeg); text-transform:uppercase; letter-spacing:0.08em;">Shared 3D Anatomy (MNI Space)</div>
+                <p style="font-size:13px; color:var(--ink-2); margin-top:5px; line-height:1.45;">
+                  Every sensor, contact, optode, or Glasser parcel gets <strong>3D Fourier coordinates in one MNI space</strong> + sinusoidal time — any montage works!
+                </p>
+              </div>
+              <div class="card" style="padding:14px 17px;">
+                <div style="font-size:12px; font-weight:700; color:var(--meg); text-transform:uppercase; letter-spacing:0.08em;">Zero Data Leakage Splits</div>
+                <p style="font-size:13px; color:var(--ink-2); margin-top:5px; line-height:1.45;">
+                  95 of 132 benchmark tasks are <strong>100% excluded</strong> from pretraining; on the 37 scarce ones, test &amp; val recordings are strictly held out.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Paper Fig. 1 Full Overview -->
+          <div id="corpus-fig1-pane" style="display:none; flex:1; flex-direction:column; gap:12px; min-height:0;">
+            <div class="card-light" style="flex:1; min-height:0; padding:16px 20px;">
+              <img src="assets/figs/ubm_fig1_overview.png" alt="Universal Brain Model and NeuralBench Overview (Figure 1)" />
+            </div>
+            <div class="callout-strip good" style="font-size:13.5px;">
+              <span><strong>Paper Figure 1 headline:</strong> Averaged across tasks as % of each task’s best model, UBM ranks <strong>#1 on all 5 devices</strong> — reaching <strong>92%</strong> (EEG), <strong>93%</strong> (MEG), <strong>89%</strong> (iEEG), <strong>82%</strong> (fMRI) &amp; <strong>81%</strong> (fNIRS).</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 11: ARCHITECTURE — ONE SHARED TRANSFORMER (PAPER FIG 2a)
+         =================================================================== -->
+    <section class="slide" data-title="Inside UBM: Architecture (Fig. 2a)" data-act="Act II · UBM"
+      data-notes="Walk left-to-right across Paper Figure 2a without code. (1) Lightweight device-specific tokenizers: CNN on 0.5 s patches for fast electrical/magnetic signals; Linear per ROI on 2 s patches for slow fMRI/fNIRS. (2) Add shared 3D MNI position + time + device embeddings. (3) Mask 75% of brain patches + 100% of stimulus tokens. (4) One shared Llama-style bidirectional Transformer encoder reads the visible 25%, and a 4-layer decoder predicts BOTH missing brain signals (discrete RVQ codes / MSE) AND frozen DINOv2 / w2v-BERT 2.0 / Llama-3.2 stimulus embeddings. Throw away the decoder after pretraining! (If someone asks why RVQ vs MSE, jump to Backup Slide A1 via Grid G!)">
+      <div class="slide-inner">
+        <div class="slide-head stagger">
+          <span class="kicker"><span class="dot"></span> Act II · Unified Architecture (Paper Figure 2a)</span>
+          <h2 class="title">Five device tokenizers → <span class="grad-text">one shared brain encoder</span></h2>
+        </div>
+
+        <div class="body-grow" style="gap:14px;">
+          <div class="card-light stagger" style="flex:1; min-height:0; padding:14px 18px;">
+            <img src="assets/figs/ubm_arch.png" alt="Universal Brain Model architecture diagram (Figure 2a)" />
+          </div>
+
+          <div class="grid-4 stagger">
+            <div class="card" style="padding:12px 14px;">
+              <div style="font-size:12px; font-weight:700; color:var(--eeg);">1 · Tokenize</div>
+              <p style="font-size:12.5px; color:var(--ink-2); margin-top:4px; line-height:1.4;">0.5 s patches (EEG/MEG/iEEG CNN) or 2 s parcels (fMRI/fNIRS Linear) + MNI 3D position.</p>
+            </div>
+            <div class="card" style="padding:12px 14px;">
+              <div style="font-size:12px; font-weight:700; color:var(--ieeg);">2 · Mask 75%</div>
+              <p style="font-size:12.5px; color:var(--ink-2); margin-top:4px; line-height:1.4;">Hide 75% of brain tokens + 100% of stimulus tokens; up to 1,024 tokens per window.</p>
+            </div>
+            <div class="card" style="padding:12px 14px;">
+              <div style="font-size:12px; font-weight:700; color:var(--meg);">3 · Shared Encoder</div>
+              <p style="font-size:12.5px; color:var(--ink-2); margin-top:4px; line-height:1.4;">Llama-style bidirectional Transformer (RMSNorm, SwiGLU, 4 registers) shared across all 5 devices.</p>
+            </div>
+            <div class="card" style="padding:12px 14px;">
+              <div style="font-size:12px; font-weight:700; color:var(--fmri);">4 · Dual Objective</div>
+              <p style="font-size:12.5px; color:var(--ink-2); margin-top:4px; line-height:1.4;">Predict missing brain activity (RVQ/MSE) <strong>+</strong> frozen DINOv2 / w2v-BERT / Llama-3.2 stimulus features.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 12 (NEW!): WHY OLDER MODELS DIDN'T SCALE (PAPER FIG 3b)
+         =================================================================== -->
+    <section class="slide" data-title="Why Prior Brain Models Didn’t Scale (Fig. 3b)" data-act="Act II · UBM"
+      data-notes="NEW SLIDE setting up Scaling Laws! Look at Paper Figure 3b: when you plot all 60 existing neuroscience models by parameter count (from handcrafted features at 0 up to 100M+ parameter foundation models), parameter count is a WEAK predictor of NeuralBench score — lots of huge models score WORSE than tiny 100k CNNs! Why? Fragmented recipes, single-device silos, small pretraining corpora, and inconsistent tokenizers. Universal Brain Model (black star, top-right on EVERY device!) breaks out of that scattered cloud. Now watch what happens when we scale UBM's OWN size on the next slide!">
+      <div class="slide-inner">
+        <div class="slide-head stagger">
+          <span class="kicker"><span class="dot"></span> Act II · Before Scaling Laws (Paper Figure 3b)</span>
+          <h2 class="title">Across 60 existing models, <span class="grad-text">bigger didn’t mean better</span></h2>
+          <p class="subtitle">Before UBM, scaling parameters in siloed brain models produced a noisy scatter — many 100M-param models lost to compact CNNs.</p>
+        </div>
+
+        <div class="body-grow" style="gap:16px;">
+          <div class="card-light stagger" style="flex:1; min-height:0; padding:18px 20px;">
+            <img src="assets/figs/ubm_fig3b_size.png" alt="NeuralBench score against number of parameters across 60 models (Figure 3b)" />
+          </div>
+
+          <div class="grid-3 stagger">
+            <div class="card" style="padding:14px 16px;">
+              <div style="font-size:12px; font-weight:700; color:var(--fnirs); text-transform:uppercase; letter-spacing:0.08em;">Noisy Field Trend</div>
+              <p style="font-size:13.5px; color:var(--ink-2); margin-top:5px; line-height:1.45;">
+                Across existing single-device models, larger parameter budgets often stagnate or collapse (e.g., iEEG &amp; fMRI clouds).
+              </p>
+            </div>
+            <div class="card" style="padding:14px 16px;">
+              <div style="font-size:12px; font-weight:700; color:var(--ieeg); text-transform:uppercase; letter-spacing:0.08em;">Biggest Breakthrough: iEEG &amp; fNIRS</div>
+              <p style="font-size:13.5px; color:var(--ink-2); margin-top:5px; line-height:1.45;">
+                UBM (black ★) towers above the best specialist on every device — jumping <strong>+11.2 pts</strong> on iEEG and <strong>+5.8 pts</strong> on fNIRS.
+              </p>
+            </div>
+            <div class="card" style="padding:14px 16px; border-color:rgba(47,211,187,0.35);">
+              <div style="font-size:12px; font-weight:700; color:var(--meg); text-transform:uppercase; letter-spacing:0.08em;">The Key Question</div>
+              <p style="font-size:13.5px; color:var(--ink-2); margin-top:5px; line-height:1.45;">
+                Hold the recipe fixed and scale UBM from <strong>1.6M → 308M</strong>: does brain modeling finally obey clean LLM-style scaling laws? →
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 13: SCALING LAWS (INTERACTIVE FIG 4a + FIG 4b TOGGLE!)
+         =================================================================== -->
+    <section class="slide" data-title="Scaling Laws for Human Brains (Fig. 4a–b)" data-act="Act II · UBM"
+      data-notes="YES — clean, unsaturated power laws on ALL FIVE DEVICES! Click across EEG, MEG, iEEG, fMRI, fNIRS to watch the log-log power law curves animate (R² = 0.952 on EEG up to 0.996 on fMRI, with ZERO saturation at 308M params!). Then click the 'Loss → NeuralBench Score (Fig. 4b)' toggle to prove that lower pretraining loss directly translates to higher downstream accuracy (Spearman rho = -1.0 on EEG/MEG/fMRI; R² up to 0.99!). Punchline: even 113,100 hours isn't the ceiling — more open data and compute will keep pushing brain AI forward.">
+      <div class="slide-inner">
+        <div class="slide-head slide-head-row stagger">
+          <div>
+            <span class="kicker"><span class="dot"></span> Act II · Scaling Laws (Paper Figure 4a–b)</span>
+            <h2 class="title">Brain models follow <span class="grad-text">clean, unsaturated scaling laws</span></h2>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <div class="tabs" id="scale-mode-tabs">
+              <button class="tab-btn is-on" data-smode="compute">4a · Loss vs. Compute</button>
+              <button class="tab-btn" data-smode="downstream">4b · Loss → Benchmark</button>
+            </div>
+            <div class="tabs" id="scale-device-tabs">
+              <button class="tab-btn is-on" data-sdev="eeg">EEG</button>
+              <button class="tab-btn" data-sdev="meg">MEG</button>
+              <button class="tab-btn" data-sdev="ieeg">iEEG</button>
+              <button class="tab-btn" data-sdev="fmri">fMRI</button>
+              <button class="tab-btn" data-sdev="fnirs">fNIRS</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="body-grow" style="min-height:0;">
+          <!-- Mode 1: Interactive Fig 4a -->
+          <div id="scale-pane-compute" class="grid-2-wide" style="flex:1; min-height:0;">
+            <div class="card stagger" style="display:flex; flex-direction:column; gap:10px; min-height:0;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <div id="scale-chart-title" style="font-size:16px; font-weight:700;">EEG · Validation Loss vs. Training Compute</div>
+                  <div class="cite">5 model sizes (1.6M → 308M encoder params) · 90,000 steps each · log-log power law fit</div>
+                </div>
+                <span id="scale-r2-badge" class="badge eeg">Power-law R² = 0.952</span>
+              </div>
+              <div style="flex:1; min-height:280px; position:relative;">
+                <svg class="chart-svg" id="scaling-svg" viewBox="0 0 680 330"></svg>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--ink-3);">
+                <span>Sizes: <strong>xtiny</strong> (1.6M) · <strong>tiny</strong> (5.3M) · <strong>small</strong> (21M) · <strong>base</strong> (85M) · <strong>large</strong> (308M)</span>
+                <span>No saturation at 308M → room to scale further</span>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:14px; justify-content:space-between;">
+              <div class="card stagger">
+                <div style="font-size:12px; font-weight:700; color:var(--meg); text-transform:uppercase; letter-spacing:0.08em;">Power-Law Fits Across All 5 Devices</div>
+                <div style="display:flex; flex-direction:column; gap:9px; margin-top:12px;" id="scale-summary-list"></div>
+              </div>
+
+              <div class="card stagger" style="border-color:rgba(90,162,255,0.35); background:rgba(90,162,255,0.07);">
+                <div style="font-size:12px; font-weight:700; color:var(--eeg); text-transform:uppercase; letter-spacing:0.08em;">Does Lower Loss = Better Science?</div>
+                <p style="font-size:13.5px; color:var(--ink); margin-top:6px; line-height:1.5;">
+                  <strong>Yes!</strong> Click <strong>4b · Loss → Benchmark</strong> above: pretraining loss predicts NeuralBench score with Spearman <strong>ρ = −1.0</strong> on EEG, MEG &amp; fMRI (<strong>R² = 0.79 to 0.99</strong>).
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode 2: Paper Fig 4b Loss vs Downstream Score -->
+          <div id="scale-pane-downstream" style="display:none; flex:1; flex-direction:column; gap:14px; min-height:0;">
+            <div class="card-light" style="flex:1; min-height:0; padding:18px 20px;">
+              <img src="assets/figs/ubm_fig4b_loss_score.png" alt="Validation loss correlates with NeuralBench downstream score across all 5 devices (Figure 4b)" />
+            </div>
+            <div class="callout-strip good" style="font-size:13.5px;">
+              <span><strong>Why this matters (Fig. 4b + Fig. S8):</strong> Held-out masked prediction loss is a near-perfect proxy for real neuroscience downstream accuracy (<strong>R² = 0.99 EEG, 0.93 fMRI, 0.89 MEG/iEEG, 0.79 fNIRS</strong>), and larger models are also strictly more <strong>sample-efficient</strong> during training (Fig. S8).</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 14: CONTROLLED ABLATIONS (PAPER FIG 4c–e)
+         =================================================================== -->
+    <section class="slide" data-title="Ablations: Pretraining, Stimuli & Transfer (Fig. 4c–e)" data-act="Act II · UBM"
+      data-notes="Three clean controlled ablations (Figure 4c–e, Base model, full finetuning): (1) Pretraining vs From Scratch: wins on 112/132 pairs (85%), biggest jump on data-scarce MEG (+14.3*, 96% win rate!) and fNIRS (+11.2*). (2) Stimulus Supervision: even though stimuli appear in only 3% of pretraining hours, predicting DINOv2/w2v-BERT/Llama-3.2 boosts all 5 devices (sig. on MEG +2.4* and fMRI +1.9*). (3) Multi-device vs Single-device: ZERO significant dilution anywhere, and SIGNIFICANT positive cross-device transfer on MEG (+2.9*, 18/24 tasks) and iEEG (+1.4*, 19/27) — scarce MEG borrows directly from 42k hours of EEG!">
+      <div class="slide-inner">
+        <div class="slide-head stagger">
+          <span class="kicker"><span class="dot"></span> Act II · Controlled Ablations (Paper Figure 4c–e)</span>
+          <h2 class="title">Three ingredients — <span class="grad-text">and positive cross-modal transfer</span></h2>
+          <p class="subtitle">Paired NeuralBench score gains (Base model, full finetuning; * = 95% bootstrap CI excludes 0).</p>
+        </div>
+
+        <div class="body-grow grid-3">
+          <div class="card stagger" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px; border-top:3px solid var(--meg);">
+            <div>
+              <span class="badge meg">1 · Pretraining vs. Scratch</span>
+              <h3 style="font-size:21px; margin-top:10px;">Massive lift everywhere</h3>
+              <p style="font-size:13.5px; color:var(--ink-2); margin-top:4px;">Wins on <strong>112 / 132 pairs (85%)</strong> and 33 / 35 device×domain cells.</p>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;" id="abl-pretrain"></div>
+            <p class="cite">Largest gains on scarce <strong>MEG (+14.3*, 96% win rate)</strong> &amp; <strong>fNIRS (+11.2*)</strong>.</p>
+          </div>
+
+          <div class="card stagger" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px; border-top:3px solid var(--fmri);">
+            <div>
+              <span class="badge fmri">2 · Adding Stimulus Targets</span>
+              <h3 style="font-size:21px; margin-top:10px;">3% of hours boosts all 5</h3>
+              <p style="font-size:13.5px; color:var(--ink-2); margin-top:4px;">Predicting DINOv2, w2v-BERT &amp; Llama-3.2 adds signal masked reconstruction alone misses.</p>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;" id="abl-stim"></div>
+            <p class="cite">Wins on <strong>77 / 132 pairs</strong>; significant on <strong>MEG (+2.4*)</strong> &amp; <strong>fMRI (+1.9*)</strong>.</p>
+          </div>
+
+          <div class="card stagger" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px; border-top:3px solid var(--ieeg);">
+            <div>
+              <span class="badge ieeg">3 · Multi-Device vs. Single</span>
+              <h3 style="font-size:21px; margin-top:10px;">No dilution — real transfer!</h3>
+              <p style="font-size:13.5px; color:var(--ink-2); margin-top:4px;">Scarce <strong>MEG</strong> (1.6k h) borrows neural physics from abundant <strong>EEG</strong> (42.3k h).</p>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;" id="abl-multi"></div>
+            <p class="cite">Significant gain on <strong>MEG (+2.9*, 18/24 tasks)</strong> &amp; <strong>iEEG (+1.4*, 19/27)</strong>; fMRI −0.3 n.s.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 15: NEURALBENCH RESULTS — #1 ON EVERY DEVICE + CLICKABLE CELLS
+         =================================================================== -->
+    <section class="slide" data-title="Results: #1 on Every Single Device (Fig. 3a,c)" data-act="Act II · UBM"
+      data-notes="Interactive recreation of Paper Figure 3a & 3c! On the left, switch across all 5 devices (EEG 46.9, MEG 38.5, iEEG 43.5 vs 32.3 PopT, fMRI 52.9, fNIRS 36.1) — #1 on EVERY device against 60 baselines, and Top-3 on 73% of 132 pairs. On the right, CLICK ANY CELL in the 5x7 rank heatmap to pop open the exact UBM score vs the #1 baseline in that domain! Be transparent: click fMRI x Clinical (#9, UBM 10.3 vs CortexMAE-P 16.6) or fMRI x Traits (#4) so the lab sees exactly where UBM dominates (perception/motor/language/states) vs where hard clinical/trait frontiers remain.">
+      <div class="slide-inner">
+        <div class="slide-head slide-head-row stagger">
+          <div>
+            <span class="kicker"><span class="dot"></span> Act II · NeuralBench Leaderboard (Paper Figure 3a &amp; 3c)</span>
+            <h2 class="title"><span class="grad-text">#1 on every device</span> · Top-3 on 73% of 132 pairs</h2>
+          </div>
+          <div class="tabs" id="lb-device-tabs">
+            <button class="tab-btn is-on" data-ldev="eeg">EEG</button>
+            <button class="tab-btn" data-ldev="meg">MEG</button>
+            <button class="tab-btn" data-ldev="ieeg">iEEG</button>
+            <button class="tab-btn" data-ldev="fmri">fMRI</button>
+            <button class="tab-btn" data-ldev="fnirs">fNIRS</button>
+          </div>
+        </div>
+
+        <div class="body-grow grid-2">
+          <!-- Left: Device Leaderboard -->
+          <div class="card stagger" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div id="lb-title" style="font-size:17px; font-weight:700;">NeuralBench-EEG · Top 8 Models</div>
+                <div class="cite">Full finetuning score (0 = dummy, 100 = perfect)</div>
+              </div>
+              <span id="lb-gap" class="badge eeg">#1 · 46.9 (+2.7 over #2)</span>
+            </div>
+            <div id="lb-bars" style="display:flex; flex-direction:column; gap:8px; margin:6px 0;"></div>
+            <div style="padding-top:8px; border-top:1px solid var(--border); font-size:12px; color:var(--ink-2);">
+              All #1 scores: <strong class="c-eeg">EEG 46.9</strong> · <strong class="c-meg">MEG 38.5</strong> · <strong class="c-ieeg">iEEG 43.5</strong> · <strong class="c-fmri">fMRI 52.9</strong> · <strong class="c-fnirs">fNIRS 36.1</strong>
+            </div>
+          </div>
+
+          <!-- Right: Clickable 35-Cell Device x Domain Rank Matrix + Live Detail Box -->
+          <div class="card stagger" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:17px; font-weight:700;">Rank Across All 35 Device × Domain Cells</div>
+                <div class="cite">#1 in <strong>24 / 35</strong> cells · Click any cell for exact score comparison</div>
+              </div>
+            </div>
+            <div id="dom-heatmap" style="margin:2px 0;"></div>
+            <div id="dom-detail-box" class="dom-detail-box">
+              <span>Click any rank cell above to compare UBM vs. the top rival in that domain.</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--ink-2); padding-top:6px; border-top:1px solid var(--border);">
+              <div style="display:flex; gap:10px;">
+                <span><strong style="color:#7ff4e3;">■ #1</strong> (24)</span>
+                <span><strong style="color:#9fc7ff;">■ #2–3</strong> (4)</span>
+                <span><strong style="color:#f9a8d4;">■ #4+</strong> (7)</span>
+              </div>
+              <span class="cite">Honest frontier: Traits &amp; fMRI Clinical</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 16 (NEW!): ROBUSTNESS & FEW-SHOT CLINICAL REGIMES (FIG S9)
+         =================================================================== -->
+    <section class="slide" data-title="Robustness & Small Clinical Cohorts (Fig. S9)" data-act="Act II · UBM"
+      data-notes="NEW SLIDE tailored to hospital researchers at The Neuro! Real clinical datasets are small, noisy, and missing channels. Look at Appendix Figure S9 (Lite suites, 5 seeds): (a) Fewer training data — UBM already ranks #1 on EVERY SINGLE DEVICE from just 3% of the training labels (and already at 1% on EEG & iEEG!). (b) More noise — on fMRI, UBM is by far the most robust model, retaining 65% of its score even at brutal -18 dB SNR (likely because it saw variable-quality public fMRI in pretraining!). (c) Fewer channels — UBM leads with just 8 channels across EEG/MEG/iEEG/fNIRS, and down to 2 channels on MEG & iEEG, because 3D MNI positional embeddings generalize across arbitrary sparse montages!">
+      <div class="slide-inner">
+        <div class="slide-head stagger">
+          <span class="kicker"><span class="dot"></span> Act II · Hospital-Ready Stress Tests (Appendix Figure S9)</span>
+          <h2 class="title">Few labels, heavy noise, dropped sensors — <span class="grad-text">UBM stays on top</span></h2>
+        </div>
+
+        <div class="body-grow" style="gap:14px;">
+          <div class="card-light stagger" style="flex:1; min-height:0; padding:12px 16px;">
+            <img src="assets/figs/ubm_figS9_robustness.png" alt="Few-shot data, noise SNR, and channel sparsity robustness sweeps (Figure S9)" />
+          </div>
+
+          <div class="grid-3 stagger">
+            <div class="card" style="padding:12px 16px; border-left:3px solid var(--meg);">
+              <div style="font-size:12px; font-weight:700; color:var(--meg);">a · Small Clinical Cohorts</div>
+              <p style="font-size:13px; color:var(--ink-2); margin-top:4px; line-height:1.4;">
+                Ranks <strong>#1 on every device from just 3% of training labels</strong> (and already at <strong>1%</strong> on EEG &amp; iEEG!).
+              </p>
+            </div>
+            <div class="card" style="padding:12px 16px; border-left:3px solid var(--fmri);">
+              <div style="font-size:12px; font-weight:700; color:var(--fmri);">b · Heavy Signal Noise</div>
+              <p style="font-size:13px; color:var(--ink-2); margin-top:4px; line-height:1.4;">
+                On fMRI, frozen UBM retains <strong>65% of its clean score at −18 dB SNR</strong> — crushing specialized baselines.
+              </p>
+            </div>
+            <div class="card" style="padding:12px 16px; border-left:3px solid var(--eeg);">
+              <div style="font-size:12px; font-weight:700; color:var(--eeg);">c · Sparse / Dropped Channels</div>
+              <p style="font-size:13px; color:var(--ink-2); margin-top:4px; line-height:1.4;">
+                Leads with <strong>8 sensors</strong> across electrophysiology &amp; fNIRS — and even <strong>2 channels</strong> on MEG &amp; iEEG.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 17: CONCRETE PROOF I — TYPING & SEEN IMAGES (PAPER FIG 5a–b)
+         =================================================================== -->
+    <section class="slide" data-title="Concrete Decoding: Typing & Seen Images (Fig. 5a–b)" data-act="Act II · UBM"
+      data-notes="Interactive recreation of Paper Figure 5a–b! On the left: live keystroke-by-keystroke MEG typing replay (Brain2Qwerty Spanish sentences, 23 subjects, 1,009 test sentences) — UBM gets 71% vs 63% Brain2Qwerty v1, beating Meta's OWN specialized decoder on 23/23 participants (p = 2e-7)! On the right: real NOD 1-in-100 Image Retrieval across EEG (6.6%), MEG (5.4%), and fMRI (15.9%, chance = 1%) — hit 'Next Examples ↻' to cycle through more real seen images and top-3 decoded candidates!">
+      <div class="slide-inner">
+        <div class="slide-head stagger">
+          <span class="kicker"><span class="dot"></span> Act II · Concrete Cognitive Applications (Paper Figure 5a–b)</span>
+          <h2 class="title">Beating specialized SOTA at <span class="grad-text">typing &amp; visual decoding</span></h2>
+        </div>
+
+        <div class="body-grow grid-2">
+          <!-- Left: Live Keystroke Typing Decoder -->
+          <div class="card stagger" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <span class="badge meg">MEG · Brain2Qwerty</span>
+                <h3 style="font-size:19px; margin-top:6px;">Keystroke-by-Keystroke Typed Sentences</h3>
+              </div>
+              <div style="text-align:right;">
+                <div class="stat-num c-meg" style="font-size:34px;">71%</div>
+                <div class="cite">vs. 63% Brain2Qwerty v1</div>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div>
+                <div class="cite" style="margin-bottom:3px;">Ground Truth (Typed in Spanish)</div>
+                <div class="type-line" id="type-truth" style="color:#fff;"></div>
+              </div>
+              <div>
+                <div class="cite" style="margin-bottom:3px;"><strong class="c-meg">Universal Brain Model</strong> (matched chars highlighted)</div>
+                <div class="type-line" id="type-ubm"></div>
+              </div>
+              <div>
+                <div class="cite" style="margin-bottom:3px;">Brain2Qwerty v1 (Specialized Baseline)</div>
+                <div class="type-line" id="type-base"></div>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div class="tabs" id="typing-sent-tabs">
+                <button class="tab-btn is-on" data-tsent="0">Sentence 1</button>
+                <button class="tab-btn" data-tsent="1">Sentence 2</button>
+                <button class="tab-btn" data-tsent="2">Sentence 3</button>
+              </div>
+              <button class="action-btn" id="typing-replay">Replay Typing ↻</button>
+            </div>
+            <div class="cite">Higher accuracy on <strong>23 / 23 participants</strong> (1,009 test sentences; sign test p = 2×10⁻⁷).</div>
+          </div>
+
+          <!-- Right: NOD Image Retrieval (1 in 100) with Example Cycler -->
+          <div class="card stagger" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div>
+                <span class="badge fmri">NOD · 1-in-100 Retrieval</span>
+                <h3 style="font-size:19px; margin-top:6px;">Seen Image From One Brain Response</h3>
+              </div>
+              <div class="tabs" id="ret-dev-tabs">
+                <button class="tab-btn" data-rdev="eeg">EEG 6.6%</button>
+                <button class="tab-btn" data-rdev="meg">MEG 5.4%</button>
+                <button class="tab-btn is-on" data-rdev="fmri">fMRI 15.9%</button>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div id="ret-stat-strip" class="callout-strip" style="flex:1; padding:8px 12px; font-size:12.5px;"></div>
+              <button class="action-btn" id="ret-next-btn" style="padding:7px 12px; font-size:12px;">Next Pair ↻</button>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:10px;" id="ret-rows"></div>
+
+            <div class="cite">Single trial per image (chance = 1.0%); beats NeuroRVQ, Brain-OF &amp; CortexMAE-F (all McNemar p &lt; 0.001).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 18: CLINICAL NEUROSCIENCE (PAPER FIG 5c–e) + LIVE SEIZURE SWEEP!
+         =================================================================== -->
+    <section class="slide" data-title="Clinical Impact: Epilepsy, Sleep & Motor BCI (Fig. 5c–e)" data-act="Act II · UBM"
+      data-notes="This slide lands HUGE at The Neuro (birthplace of the Montreal Procedure & clinical epilepsy monitoring!). Click '▶ Play Alarm Sweep' on the left scalp-EEG trace — watch the live time cursor sweep across the 3-minute recording and flash the blue UBM Alarm right at seizure onset (0 s) while specialized detectors stay silent! Numbers: 75% vs 60% SeizureTransformer (2025 Challenge winner, 34 patients, 1 FA/hr, p=0.03), and 82% vs 46% on 9 completely unseen patients! Right: 8.7-hour overnight sleep hypnogram with just a frozen linear probe (79% vs 69% band powers, wins 31/31 nights!). Bottom: ECoG grip force tracking (r = 0.65 vs 0.39 across 16/16 neurosurgical patients).">
+      <div class="slide-inner">
+        <div class="slide-head stagger">
+          <span class="kicker"><span class="dot"></span> Act II · Clinical &amp; Hospital Applications (Paper Figure 5c–e)</span>
+          <h2 class="title">From <span class="grad-text">epileptic seizures</span> to overnight sleep &amp; ECoG motor control</h2>
+        </div>
+
+        <div class="body-grow" style="gap:14px;">
+          <div class="grid-2" style="flex:1; min-height:0;">
+            <!-- Seizure Detection with Live Sweep Button -->
+            <div class="card stagger" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                <div>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="badge eeg">Clinical Scalp EEG · Epilepsy</span>
+                    <button class="action-btn" id="seizure-sweep-btn" style="padding:4px 10px; font-size:11.5px;">▶ Play Sweep</button>
+                  </div>
+                  <h3 style="font-size:18.5px; margin-top:6px;">Automated Seizure Detection</h3>
+                </div>
+                <div style="text-align:right;">
+                  <div class="stat-num c-eeg" style="font-size:32px;">75%</div>
+                  <div class="cite">vs. 60% SeizureTransformer<br>(34 patients · 1 FA/hr · p=0.03)</div>
+                </div>
+              </div>
+              <div style="flex:1; min-height:185px; position:relative;">
+                <svg class="chart-svg" id="seizure-svg" viewBox="0 0 560 215"></svg>
+                <div id="seizure-alarm-pill" style="position:absolute; top:6px; right:8px; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(90,162,255,0.22); border:1px solid rgba(90,162,255,0.65); color:#cfe3ff; opacity:0; transition:opacity 180ms ease;">⚡ UBM SEIZURE ALARM</div>
+              </div>
+              <div class="cite">
+                Real scalp-EEG clip (unseen patient): <strong class="c-eeg">UBM</strong> alarms within seconds of <strong style="color:#fff;">true onset</strong> while baseline misses. On 9 patients absent from pretraining: <strong>82%</strong> vs. 46% SeizureTransformer.
+              </div>
+            </div>
+
+            <!-- Sleep Hypnogram -->
+            <div class="card stagger" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                <div>
+                  <span class="badge meg">Overnight EEG · Frozen Linear Probe</span>
+                  <h3 style="font-size:18.5px; margin-top:6px;">Full-Night Sleep Staging (8.7 h)</h3>
+                </div>
+                <div style="text-align:right;">
+                  <div class="stat-num c-meg" style="font-size:32px;">79%</div>
+                  <div class="cite">vs. 69% band-power probe<br>(31 unseen nights · p=9×10⁻¹⁰)</div>
+                </div>
+              </div>
+              <div style="flex:1; min-height:185px;">
+                <svg class="chart-svg" id="sleep-svg" viewBox="0 0 560 215"></svg>
+              </div>
+              <div class="cite">
+                HMC PhysioNet (30-s epochs): <strong style="color:#fff;">Sleep Expert</strong> vs. <strong class="c-meg">Frozen UBM + Linear Probe</strong>. Outperforms band powers on <strong>31 / 31 nights</strong> — ideal for pre-scoring clinical polysomnography.
+              </div>
+            </div>
+          </div>
+
+          <!-- ECoG Grip Force Strip -->
+          <div class="callout-strip stagger" style="border-color:rgba(162,131,242,0.4); background:rgba(162,131,242,0.09);">
+            <div>
+              <span class="badge ieeg" style="margin-right:10px;">Fig. 5e · Neurosurgical ECoG</span>
+              <strong>Continuous Hand Grip Force Decoding:</strong> UBM reaches <strong>r = 0.65</strong> vs. <strong>r = 0.39</strong> for standard band-power ridge regression — beating the baseline on <strong>16 / 16 patients</strong> (p = 3×10⁻⁵).
+            </div>
+            <span class="cite">Merk et al., 2022</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 19 (NEW!): HIDDEN GEM — CROSS-MODALITY & SIMULTANEOUS FUSION (FIG S10)
+         =================================================================== -->
+    <section class="slide" data-title="Hidden Gem: Cross-Modality & Multi-Device Fusion (Fig. S10)" data-act="Act II · UBM"
+      data-notes="NEW SLIDE — the single wildest hidden gem buried on page 53 (Appendix Figure S10)! Even though UBM's pretraining NEVER explicitly aligned two simultaneous devices, look what emerges: (a) Cross-modality translation — given ONE device, UBM predicts another simultaneously recorded device far better than single-device foundation models: iEEG from scalp EEG (r = 0.48 vs 0.35 NeuroRVQ), scalp EEG from iEEG (0.36 vs 0.24 DIVER-1), subthalamic nucleus iEEG from MEG (0.35 vs 0.23 BBL), and SINGLE-NEURON FIRING from macro iEEG (0.26 vs 0.09!!). (b) Simultaneous fusion in ONE forward pass — feeding EEG + fNIRS together into UBM beats the better device alone by +4.7% (frozen) and +2.5% (finetuned) on mental arithmetic!">
+      <div class="slide-inner">
+        <div class="slide-head stagger">
+          <span class="kicker"><span class="dot"></span> Act II · Hidden Appendix Gem (Figure S10)</span>
+          <h2 class="title">Translating across devices — <span class="grad-text">and fusing two devices in one pass</span></h2>
+        </div>
+
+        <div class="body-grow" style="gap:12px;">
+          <div class="card-light stagger" style="flex:1; min-height:0; padding:12px 16px;">
+            <img src="assets/figs/ubm_figS10_crossmodal.png" alt="Cross-modality signal prediction and simultaneous two-device forward pass (Figure S10)" />
+          </div>
+
+          <div class="grid-3 stagger">
+            <div class="card" style="padding:11px 15px; border-left:3px solid var(--ieeg);">
+              <div style="font-size:12px; font-weight:700; color:var(--ieeg);">Macro → Single Spikes</div>
+              <p style="font-size:12.5px; color:var(--ink-2); margin-top:4px;">Predicts <strong>single-neuron firing</strong> from macro iEEG at <strong>r = 0.26</strong> vs. 0.09 DIVER-1 — and <strong>deep STN iEEG</strong> from MEG at <strong>r = 0.35</strong>!</p>
+            </div>
+            <div class="card" style="padding:11px 15px; border-left:3px solid var(--eeg);">
+              <div style="font-size:12px; font-weight:700; color:var(--eeg);">Scalp EEG ↔ Intracranial</div>
+              <p style="font-size:12.5px; color:var(--ink-2); margin-top:4px;">Predicts simultaneous <strong>iEEG from scalp EEG</strong> at <strong>r = 0.48</strong> (vs. 0.35 NeuroRVQ) and <strong>EEG from fNIRS</strong>.</p>
+            </div>
+            <div class="card" style="padding:11px 15px; border-left:3px solid var(--fnirs);">
+              <div style="font-size:12px; font-weight:700; color:var(--fnirs);">Simultaneous EEG + fNIRS</div>
+              <p style="font-size:12.5px; color:var(--ink-2); margin-top:4px;">Feeding both devices into <strong>one forward pass</strong> beats the better device alone by <strong>+4.7% (frozen)</strong> &amp; <strong>+2.5% (finetuned)</strong>!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 20: NOT A BLACK BOX I — ZERO-SHOT RECONSTRUCTION (PAPER FIG 6)
+         =================================================================== -->
+    <section class="slide" data-title="Zero-Shot Brain Reconstruction (Fig. 6)" data-act="Act II · UBM"
+      data-notes="Now give Paper Figure 6 its own full, breathing slide! Without ANY finetuning, hide 75% of MEG sensors or 75% of fMRI cortical parcels on held-out recordings: UBM reconstructs full spatial brain maps at r = 0.85–0.89 on MEG and r = 0.70–0.92 on fMRI — crushing nearest-neighbor spatial interpolation on 48 of 48 recordings (p < 1e-8)! And simultaneously from brain activity alone, it reconstructs speech features at r = 0.87 (MEG) & r = 0.97 (fMRI) and movie image features at r = 0.84 (fMRI). Notice panel c: fMRI reconstruction peaks in visual/parietal cortex (r up to 0.72) and is lowest in low-SNR orbitofrontal/subcortical areas — biologically faithful!">
+      <div class="slide-inner">
+        <div class="slide-head stagger">
+          <span class="kicker"><span class="dot"></span> Act II · Interpretability I (Paper Figure 6 · Zero Finetuning)</span>
+          <h2 class="title">Hide 75% of the brain → <span class="grad-text">UBM reconstructs cortex &amp; stimuli</span></h2>
+        </div>
+
+        <div class="body-grow" style="gap:12px;">
+          <div class="card-light stagger" style="flex:1; min-height:0; padding:12px 16px;">
+            <img src="assets/figs/ubm_recon_maps.png" alt="Zero-shot stimulus and 75%-masked MEG and fMRI brain reconstruction (Figure 6)" />
+          </div>
+          <div class="callout-strip good stagger" style="font-size:13.5px;">
+            <span><strong>Zero-shot held-out fidelity:</strong> Reconstructs masked brain maps at <strong>r = 0.85–0.89 (MEG)</strong> &amp; <strong>0.70–0.92 (fMRI)</strong>, beating 3-nearest-neighbor interpolation on <strong>48 / 48 recordings</strong> (p &lt; 10⁻⁸), while tracking movie speech at <strong>r = 0.97</strong> and vision at <strong>r = 0.84</strong>.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 21: NOT A BLACK BOX II — SPATIO-TEMPORAL STRUCTURE (PAPER FIG 7)
+         =================================================================== -->
+    <section class="slide" data-title="Denoised Spatio-Temporal Anatomy (Fig. 7)" data-act="Act II · UBM"
+      data-notes="Give Paper Figure 7 its own full stage too! When you fit simple linear ridge regressions on FROZEN UBM tokens vs raw recordings across MEG, fMRI, EEG, and iEEG: (1) UBM preserves textbook anatomy — occipital/ventral-temporal for images, temporal cortex for speech, central sensorimotor for movement (median spatial rank r = 0.69, temporal r = 0.93). (2) Yet the tokens act as a powerful neural denoiser: decoding beats raw recordings significantly on 10 of 12 tasks (especially dramatic on fast EEG/MEG/iEEG because tokens encode high-gamma oscillatory power — see Backup Slide A1!).">
+      <div class="slide-inner">
+        <div class="slide-head stagger">
+          <span class="kicker"><span class="dot"></span> Act II · Interpretability II (Paper Figure 7 · Frozen Tokens vs. Raw)</span>
+          <h2 class="title">Not a black box: <span class="grad-text">sharper anatomy in space &amp; time</span></h2>
+        </div>
+
+        <div class="body-grow" style="gap:12px;">
+          <div class="card-light stagger" style="flex:1; min-height:0; padding:12px 16px;">
+            <img src="assets/figs/ubm_spatiotemporal.png" alt="Spatial and temporal decoding from frozen UBM tokens vs raw recordings (Figure 7)" />
+          </div>
+          <div class="callout-strip stagger" style="font-size:13.5px;">
+            <span><strong>Clearer view of brain dynamics:</strong> Frozen UBM tokens preserve cortical localization (spatial rank <strong>r = 0.69</strong>) &amp; evoked timing (<strong>r = 0.93</strong>) while outperforming raw recordings on <strong>10 of 12 tasks</strong> — largest gains on EEG, MEG &amp; iEEG!</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 22: ACT III DIVIDER — BRAIN PERCEPTION DECODER
+         =================================================================== -->
+    <section class="slide" data-title="Act III: Brain Perception Decoder" data-act="Act III · BPD"
+      data-notes="Transition to Act III — Part 2 of Meta's December 2026 release: Brain Perception Decoder (Careil, Raugel et al., 2026), built directly ON TOP OF Universal Brain Model! Let Meta's 30 fps ribbon video loop on the right while spotlighting Montreal pride: trained on Courtois NeuroMod (CNeuroMod) collected right down the street at CRIUGM / UdeM! 4 participants watched 6 seasons of Friends + 4 full-length films (~65.6 hours of 3T fMRI each, 262.5 h total). From 30 seconds of fMRI alone, BPD reconstructs continuous video, sound, and spoken words simultaneously.">
+      <div class="slide-inner">
+        <div class="body-grow grid-2" style="align-items:center;">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <span class="kicker stagger"><span class="pill">Act III of III</span> Part 2 of Meta’s Release</span>
+            <h1 class="display stagger" style="font-size:clamp(34px, 4.1vw, 60px);">
+              <span class="grad-text">Brain Perception Decoder</span>
+            </h1>
+            <p class="subtitle stagger">
+              Fine-tuning Universal Brain Model to reconstruct <strong>30-second continuous videos, soundtracks &amp; dialogue</strong> from whole-cortex fMRI.
+            </p>
+
+            <div class="card stagger" style="border-left:3px solid var(--fmri); background:rgba(244,114,182,0.08);">
+              <div style="font-size:12px; font-weight:700; color:var(--fmri); text-transform:uppercase; letter-spacing:0.1em;">🇨🇦 Built on Montreal’s CNeuroMod Dataset</div>
+              <p style="font-size:14px; color:var(--ink); margin-top:6px; line-height:1.45;">
+                <strong>262.5 hours</strong> of 3T Siemens Prisma fMRI (TR = 1.49 s, 2 mm) from 4 participants watching <strong>Friends</strong> (S1–6), <em>The Wolf of Wall Street</em>, <em>The Bourne Supremacy</em>, <em>Hidden Figures</em> &amp; BBC <em>Life</em>.
+              </p>
+            </div>
+
+            <div class="grid-3 stagger" style="gap:10px;">
+              <div class="act-kpi" style="padding:12px 14px;">
+                <div class="stat-num c-eeg" style="font-size:28px;">29.8 s</div>
+                <div class="stat-label" style="font-size:11.5px;">Continuous window (20 TRs)</div>
+              </div>
+              <div class="act-kpi" style="padding:12px 14px;">
+                <div class="stat-num c-meg" style="font-size:28px;">16/17</div>
+                <div class="stat-label" style="font-size:11.5px;">ID metrics SOTA (<strong>17/17</strong> OOD!)</div>
+              </div>
+              <div class="act-kpi" style="padding:12px 14px;">
+                <div class="stat-num c-fmri" style="font-size:28px;">3-in-1</div>
+                <div class="stat-label" style="font-size:11.5px;">Video + Sound + Words</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stagger" style="height:100%; max-height:610px; display:flex; flex-direction:column; gap:8px;">
+            <video id="bpd-ribbon-vid" class="ribbon-video" src="assets/video/bpd_ribbon.mp4" loop muted playsinline preload="metadata"></video>
+            <div class="cite" style="text-align:right;">Meta FAIR Brain Perception Decoder — continuous Original vs. Brain-Decoded stream</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 23: BPD PIPELINE (FIG 1 + EXTENDED DATA FIG 1 TOGGLE!)
+         =================================================================== -->
+    <section class="slide" data-title="BPD Pipeline: fMRI → Latent Code → Generators (Fig. 1)" data-act="Act III · BPD"
+      data-notes="Walk through BPD Figure 1 — and click the top-right toggle if an ML listener asks for exact generator details (Extended Data Fig. 1!). Two clean stages: (1) Brain-to-Latent: 20 TRs (29.8 s) of whole-cortex fMRI (360 Glasser parcels, shifted 4.47 s for BOLD lag) enter fine-tuned Universal Brain Model + participant layers + temporal transformer to predict latent embeddings for Video (V-JEPA 2.1 + CLIP), Audio (CLAP), and Language (Muse Glimmer 30B). (2) Latent-to-Stimulus: Pre-adapted generative models (LTX-Video + LTX-2.5 refiner, AudioLDM, Muse Glimmer 30B LoRA) render those brain latents back into continuous video, sound, and dialogue!">
+      <div class="slide-inner">
+        <div class="slide-head slide-head-row stagger">
+          <div>
+            <span class="kicker"><span class="dot"></span> Act III · Two-Stage Generative Decoding (BPD Fig. 1 &amp; Ext. Fig. 1)</span>
+            <h2 class="title">From 30 s of BOLD fMRI → <span class="grad-text">video, soundtrack &amp; dialogue</span></h2>
+          </div>
+          <div class="tabs" id="bpd-arch-tabs">
+            <button class="tab-btn is-on" data-barch="fig1">Overview (Fig. 1)</button>
+            <button class="tab-btn" data-barch="ext1">Detailed Architecture (Ext. Fig. 1)</button>
+          </div>
+        </div>
+
+        <div class="body-grow" style="gap:14px;">
+          <div class="card-light stagger" style="flex:1; min-height:0; padding:12px 16px;">
+            <img id="bpd-arch-img" src="assets/figs/bpd_pipeline.png" alt="Brain Perception Decoder approach pipeline (Figure 1)" />
+          </div>
+
+          <div class="grid-3 stagger">
+            <div class="card" style="padding:12px 16px;">
+              <div style="font-size:12px; font-weight:700; color:var(--eeg);">Video · V-JEPA 2.1 + CLIP → LTX-Video</div>
+              <p style="font-size:13px; color:var(--ink-2); margin-top:4px;">Retrieval <strong>0.889</strong> ID (vs. 0.645 NEURONS) · <strong>0.687</strong> held-out film · 3× higher 50-way action accuracy.</p>
+            </div>
+            <div class="card" style="padding:12px 16px;">
+              <div style="font-size:12px; font-weight:700; color:var(--meg);">Audio · CLAP → AudioLDM</div>
+              <p style="font-size:13px; color:var(--ink-2); margin-top:4px;">Retrieval <strong>0.935</strong> ID (vs. 0.852 MAAS) · <strong>0.796</strong> held-out film · recovers speech, laughter, music &amp; silence.</p>
+            </div>
+            <div class="card" style="padding:12px 16px;">
+              <div style="font-size:12px; font-weight:700; color:var(--fmri);">Language · Muse Glimmer 30B</div>
+              <p style="font-size:13px; color:var(--ink-2); margin-top:4px;">Retrieval <strong>0.883</strong> ID (vs. 0.696 Tang et al.) · <strong>0.731</strong> held-out film · preserves dialogue gist &amp; syntax.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 24 (NEW!): 17-METRIC BENCHMARK & WHY BLEU-1 LIES (BPD FIG 3)
+         =================================================================== -->
+    <section class="slide" data-title="17-Metric Benchmark & Noise Controls (BPD Fig. 3)" data-act="Act III · BPD"
+      data-notes="NEW SLIDE built for skeptics! Whenever people see generative fMRI reconstructions, they ask: 'Wait, how do you know the LLM/diffusion prior isn't faking high scores?' Show Paper Figure 3 (dual 17-metric radars, single-trial individual decoding — NO averaging across subjects!). BPD (thick black outer ring) beats EVERY specialized SOTA baseline (NEURONS, NeuroClips, MAAS, SoundReconstruction, Tang et al., BP-GPT, PredFT) on 16/17 metrics in-distribution (only MAAS audio realism FAD edges it slightly) and ALL 17/17 metrics on completely held-out films! And highlight the killer noise control (§4.6 & Fig. S5): feeding pure Gaussian noise scores 0.185 BLEU-1 vs 0.247 real fMRI — proving why word-overlap metrics like BLEU-1 lie and why Meta uses semantic retrieval + AI-as-a-Judge!">
+      <div class="slide-inner">
+        <div class="slide-head slide-head-row stagger">
+          <div>
+            <span class="kicker"><span class="dot"></span> Act III · Quantitative Rigor (BPD Figure 3 · Single-Trial Individual Decoding)</span>
+            <h2 class="title">Outperforming every baseline on <span class="grad-text">16/17 ID &amp; 17/17 OOD metrics</span></h2>
+          </div>
+          <div class="tabs" id="bpd-bench-tabs">
+            <button class="tab-btn is-on" data-bbench="radar">17-Metric Radars</button>
+            <button class="tab-btn" data-bbench="full">Full Bars + Oracle Ceiling</button>
+          </div>
+        </div>
+
+        <div class="body-grow" style="gap:12px;">
+          <div class="card-light stagger" style="flex:1; min-height:0; padding:12px 16px;">
+            <img id="bpd-bench-img" src="assets/figs/bpd_fig3_radar.png" alt="17-metric long-form reconstruction benchmark radars (BPD Figure 3)" />
+          </div>
+
+          <div class="grid-3 stagger">
+            <div class="card" style="padding:11px 15px;">
+              <div style="font-size:12px; font-weight:700; color:var(--eeg);">Strict Single-Trial Eval</div>
+              <p style="font-size:12.5px; color:var(--ink-2); margin-top:4px;">Every 29.8 s window decoded from <strong>one participant’s first viewing</strong> — zero subject or repeat averaging.</p>
+            </div>
+            <div class="card" style="padding:11px 15px;">
+              <div style="font-size:12px; font-weight:700; color:var(--meg);">Held-Out Film Sweep (17/17)</div>
+              <p style="font-size:12.5px; color:var(--ink-2); margin-top:4px;">Beats NEURONS, NeuroClips, MAAS, Tang et al., BP-GPT &amp; PredFT on <strong>every single metric</strong> on unseen films.</p>
+            </div>
+            <div class="card" style="padding:11px 15px; border-left:3px solid var(--fnirs);">
+              <div style="font-size:12px; font-weight:700; color:var(--fnirs);">Gaussian Noise Audit (BLEU-1)</div>
+              <p style="font-size:12.5px; color:var(--ink-2); margin-top:4px;">Pure random noise scores <strong>0.185 BLEU-1</strong> (vs. 0.247 real) — proving why semantic retrieval &amp; AI judges are essential.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 25: SHOWSTOPPER LIVE DEMO — 4 SYNCED MOVIES + SCRUBBER!
+         =================================================================== -->
+    <section class="slide" data-title="Live Demo: 4 Movies Decoded From fMRI (BPD Fig. 4)" data-act="Act III · BPD"
+      data-notes="THE SHOWSTOPPER SLIDE (Paper Figure 4 live!). Now upgraded with 4 synced video+audio+dialogue demos AND a scrubbable timeline slider! Start with (1) Friends S2E19a 'The Bill' (ID) — toggle Original Sound vs Brain-Decoded Sound! Then show (2) Friends S6E15c 'Turning out the light' — scrub to ~20s and watch the decoded room LITERALLY GO DARK right as the character says 'turn off the lights'!! Then show (3) The Wolf of Wall Street (COMPLETELY HELD-OUT FILM never seen in training!) — two men talking about 50% stock commission decoded as salary ratios & pay formulas! Note the transparent badge at bottom: these showcase clips use 4-subject averaged encodings (all metrics on Slide 24 were single-subject).">
+      <div class="slide-inner">
+        <div class="slide-head slide-head-row stagger">
+          <div>
+            <span class="kicker"><span class="dot"></span> Act III · Live Synced Video + Audio + Dialogue (BPD Fig. 4 &amp; Fig. S7)</span>
+            <h2 class="title">Watch &amp; listen: <span class="grad-text">reconstructed from fMRI alone</span></h2>
+          </div>
+          <div class="tabs" id="bpd-scene-tabs">
+            <button class="tab-btn is-on" data-scene="friends39">1. The Bill (ID)</button>
+            <button class="tab-btn" data-scene="lights">2. Lights Off! (ID)</button>
+            <button class="tab-btn" data-scene="wolf37">3. Wolf (Held-Out!)</button>
+            <button class="tab-btn" data-scene="friends55">4. Friends S3 (ID)</button>
+          </div>
+        </div>
+
+        <div class="body-grow" style="gap:10px;">
+          <!-- Controls bar with scrubbable timeline -->
+          <div class="stagger" style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:8px 14px; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid var(--border);">
+            <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:260px;">
+              <button class="action-btn primary" id="bpd-play-btn">▶ Play Synced</button>
+              <button class="action-btn" id="bpd-restart-btn" style="padding:7px 11px;">↺</button>
+              <input type="range" id="bpd-scrubber" class="bpd-scrubber" min="0" max="29.8" step="0.1" value="0" aria-label="Seek both videos" />
+              <span id="bpd-time" style="font-size:12px; font-variant-numeric:tabular-nums; color:var(--ink-2); white-space:nowrap;">00.0 / 29.8 s</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="cite">Audio:</span>
+              <div class="tabs" id="bpd-audio-tabs">
+                <button class="tab-btn" data-audio="orig">Original</button>
+                <button class="tab-btn is-on" data-audio="decoded">Brain-Decoded</button>
+                <button class="tab-btn" data-audio="mute">Mute</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dual video + transcript -->
+          <div class="bpd-player-grid stagger" style="flex:1; min-height:0;">
+            <div class="bpd-video-card">
+              <span class="bpd-video-label">Ground Truth · Watched Movie</span>
+              <video id="bpd-vid-orig" src="assets/video/friends_00039_orig.mp4" poster="assets/video/friends_00039_orig.jpg" playsinline preload="auto"></video>
+              <div class="bpd-transcript" id="bpd-tr-orig"></div>
+            </div>
+            <div class="bpd-video-card is-decoded">
+              <span class="bpd-video-label">Decoded From fMRI Alone (4-Subj Avg Demo)</span>
+              <video id="bpd-vid-dec" src="assets/video/friends_00039_decoded.mp4" poster="assets/video/friends_00039_decoded.jpg" playsinline preload="auto"></video>
+              <div class="bpd-transcript" id="bpd-tr-dec"></div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div id="bpd-concept-bar" class="pill-list stagger" style="align-items:center;"></div>
+            <span class="cite">Showcase uses 4-subj avg encodings · Benchmark scores (Slide 24) are 100% single-subject</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 26: WHERE IN THE BRAIN IS A MOVIE? (BPD FIG 2g)
+         =================================================================== -->
+    <section class="slide" data-title="Where in the Brain Is a Movie? (BPD Fig. 2g)" data-act="Act III · BPD"
+      data-notes="Systems neuroscience showcase (BPD Figure 2g on held-out The Wolf of Wall Street). Glasser HCP-MMP1.0 parcellation (180 bilateral regions + subcortex): Red = Language, Green = Audio, Blue = Video. Classic peaks shine right where expected (V2–V4 video 0.76, A4–A5 audio 0.76, STSdp/PGi language 0.67), AND the cerebellum leads all subcortical structures for ALL THREE modalities (~0.61–0.62)! Yet notice the broad multimodal mixing: nonlinear whole-cortex decoding beats every single region and distinguishes adjacent moments just 1.49 seconds apart!">
+      <div class="slide-inner">
+        <div class="slide-head stagger">
+          <span class="kicker"><span class="dot"></span> Act III · Cortical Organization (BPD Figure 2a,e,f,g · Held-Out Film)</span>
+          <h2 class="title">Expected sensory hubs — <span class="grad-text">yet broadcast across the whole cortex</span></h2>
+        </div>
+
+        <div class="body-grow" style="gap:16px;">
+          <div class="card-light stagger" style="padding:18px 20px; flex:1; min-height:0;">
+            <img src="assets/figs/bpd_cortex_rgb.png" alt="RGB single-region cortical decoding of Language, Audio and Video (Figure 2g)" />
+          </div>
+
+          <div class="grid-4 stagger">
+            <div class="card" style="padding:13px 15px;">
+              <div style="font-size:12px; font-weight:700; color:var(--eeg);">Classic Sensory Peaks</div>
+              <p style="font-size:13px; color:var(--ink-2); margin-top:5px; line-height:1.45;">
+                <strong>Video:</strong> V4/V3/V2 (0.76)<br>
+                <strong>Audio:</strong> A4/parabelt/A5 (0.76)<br>
+                <strong>Language:</strong> STSdp/PGi (0.67)
+              </p>
+            </div>
+            <div class="card" style="padding:13px 15px;">
+              <div style="font-size:12px; font-weight:700; color:var(--ieeg);">Subcortical Surprise</div>
+              <p style="font-size:13px; color:var(--ink-2); margin-top:5px; line-height:1.45;">
+                Among subcortical structures, the <strong>cerebellum</strong> carries the strongest signal for <em>all three</em> modalities (V 0.61, A 0.62, L 0.61).
+              </p>
+            </div>
+            <div class="card" style="padding:13px 15px;">
+              <div style="font-size:12px; font-weight:700; color:var(--meg);">Whole Cortex Wins</div>
+              <p style="font-size:13px; color:var(--ink-2); margin-top:5px; line-height:1.45;">
+                Nonlinear whole-cortex beats every single region &amp; linear decoder: <strong>0.98 / 0.94 / 0.96</strong> ID (<strong>0.94 / 0.82 / 0.90</strong> OOD).
+              </p>
+            </div>
+            <div class="card" style="padding:13px 15px;">
+              <div style="font-size:12px; font-weight:700; color:var(--fmri);">1.49 s Resolution</div>
+              <p style="font-size:13px; color:var(--ink-2); margin-top:5px; line-height:1.45;">
+                Joint decoding still distinguishes the current moment from immediately adjacent TRs <strong>1.49 s apart</strong> (<strong>0.73</strong> ID, <strong>0.67</strong> OOD)!
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 27 (NEW!): DYNAMIC CODING & CONCEPT TIMESCALES (BPD FIG 2b–c & 5d)
+         =================================================================== -->
+    <section class="slide" data-title="Dynamic Coding & Concept Timescales (BPD Fig. 2b–c, 5d)" data-act="Act III · BPD"
+      data-notes="NEW SLIDE for cognitive & dynamic-FC (PydFC / Task-dFC!) folks in ORIGAMI Lab! Two crisp temporal findings from BPD: (Left, Fig. 2b–c) Temporal Generalization Matrix (King & Dehaene, 2014 adapted to fMRI): decoders trained at one stimulus-to-fMRI lag generalize ONLY along the diagonal — showing cortical representations continuously evolve over time rather than freezing a static frame! (Right, Fig. 5d) Concept Lag Curves: compare the judge's concept labels across time lags! AUDIO concepts snap sharply to the exact 2-second moment, whereas VIDEO concepts carry BOTH the momentary event (sharp drop within 10 s) AND slow scene-level context persisting up to 26 seconds — falling to chance beyond 60 s!">
+      <div class="slide-inner">
+        <div class="slide-head stagger">
+          <span class="kicker"><span class="dot"></span> Act III · Temporal Dynamics (BPD Fig. 2b–c &amp; Fig. 5d)</span>
+          <h2 class="title">Neural codes <span class="grad-text">evolve continuously</span> across two timescales</h2>
+        </div>
+
+        <div class="body-grow grid-2">
+          <!-- Left: Fig 2b-c Temporal Generalization -->
+          <div class="card stagger" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+            <div>
+              <span class="badge eeg">BPD Fig. 2b–c · Temporal Generalization</span>
+              <h3 style="font-size:19px; margin-top:8px;">Dynamic, Not Static Representations</h3>
+            </div>
+            <div class="card-light" style="flex:1; min-height:0; padding:12px;">
+              <img src="assets/figs/bpd_fig2bc_tempgen.png" alt="Temporal generalization matrix and fixed training lag curves (BPD Figure 2b-c)" />
+            </div>
+            <p style="font-size:13px; color:var(--ink-2); line-height:1.45;">
+              Decoders trained at one BOLD lag peak strictly along the <strong>diagonal</strong> (<em>King &amp; Dehaene, 2014</em>) — proving cortical patterns continuously transform second by second.
+            </p>
+          </div>
+
+          <!-- Right: Fig 5d Concept Lag Timescales -->
+          <div class="card stagger" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+            <div>
+              <span class="badge meg">BPD Fig. 5d · Concept Specificity Across Lags</span>
+              <h3 style="font-size:19px; margin-top:8px;">Fast Audio Moments vs. Slow Visual Scenes</h3>
+            </div>
+            <div class="card-light" style="flex:1; min-height:0; padding:12px;">
+              <img src="assets/figs/bpd_fig5d_lags.png" alt="Concept agreement kappa across temporal lags for Video, Audio, and Language (BPD Figure 5d)" />
+            </div>
+            <p style="font-size:13px; color:var(--ink-2); line-height:1.45;">
+              <strong>Audio concepts</strong> lock sharply to the matched 2-s clip; <strong>video concepts</strong> persist across the scene (up to <strong>26 s</strong>); all modalities drop to chance beyond <strong>60 s</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 28: AUTOMATED FEATURE DISCOVERY — AI-AS-A-JUDGE (BPD FIG 5a–c)
+         =================================================================== -->
+    <section class="slide" data-title="AI-as-a-Judge: Automated Concept Discovery (BPD Fig. 5)" data-act="Act III · BPD"
+      data-notes="Clever scientific method (BPD Fig. 5): use multimodal LLMs (Qwen3-VL & Qwen2.5-Omni) to objectively discover and verify WHAT brain activity encodes without experimenter hand-picking. (1) Discover on validation runs, (2) Cluster into frozen yes/no questions, (3) Verify BLINDLY on separate held-out test clips! Result: 94/96 video, 77/81 audio, and 80/113 language concepts verified in-distribution (and 83/97 V, 81/91 A, 77/125 L on completely held-out films!), while the exact same pipeline on shuffled pairs verifies <= 1 concept!">
+      <div class="slide-inner">
+        <div class="slide-head stagger">
+          <span class="kicker"><span class="dot"></span> Act III · Unbiased Hypothesis Discovery (BPD Figure 5a–c,e)</span>
+          <h2 class="title">AI-as-a-Judge: <span class="grad-text">discovering what the brain encodes</span></h2>
+        </div>
+
+        <div class="body-grow" style="gap:14px;">
+          <div class="card-light stagger" style="padding:12px 16px; max-height:255px;">
+            <img src="assets/figs/bpd_ai_judge_proto.png" alt="AI-as-a-Judge 3-step Discover, Cluster, Verify protocol (Figure 5a)" />
+          </div>
+
+          <div class="grid-3 stagger">
+            <div class="card" style="border-top:3px solid var(--eeg);">
+              <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                <span class="badge eeg">Video Concepts</span>
+                <span class="stat-num c-eeg" style="font-size:32px;">94 / 96</span>
+              </div>
+              <p class="cite" style="margin-top:4px;">Verified ID · <strong>83 / 97</strong> held-out films · 98% cross-subject</p>
+              <div class="pill-list" style="margin-top:10px;">
+                <span class="concept-chip">people on a couch</span>
+                <span class="concept-chip">close-up shot</span>
+                <span class="concept-chip">hand gesturing</span>
+                <span class="concept-chip">indoor lighting</span>
+                <span class="concept-chip">turning off lights</span>
+              </div>
+            </div>
+
+            <div class="card" style="border-top:3px solid var(--meg);">
+              <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                <span class="badge meg">Audio Concepts</span>
+                <span class="stat-num c-meg" style="font-size:32px;">77 / 81</span>
+              </div>
+              <p class="cite" style="margin-top:4px;">Verified ID · <strong>81 / 91</strong> held-out films · 94% cross-subject</p>
+              <div class="pill-list" style="margin-top:10px;">
+                <span class="concept-chip">audience laughter</span>
+                <span class="concept-chip">woman speaking</span>
+                <span class="concept-chip">background music</span>
+                <span class="concept-chip">footsteps</span>
+                <span class="concept-chip">shouting / tone</span>
+              </div>
+            </div>
+
+            <div class="card" style="border-top:3px solid var(--fmri);">
+              <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                <span class="badge fmri">Language Concepts</span>
+                <span class="stat-num c-fmri" style="font-size:32px;">80 / 113</span>
+              </div>
+              <p class="cite" style="margin-top:4px;">Verified ID · <strong>77 / 125</strong> held-out films · 69% cross-subject</p>
+              <div class="pill-list" style="margin-top:10px;">
+                <span class="concept-chip">financial transaction</span>
+                <span class="concept-chip">relationships</span>
+                <span class="concept-chip">emotional conflict</span>
+                <span class="concept-chip">request for action</span>
+                <span class="concept-chip">greeting</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout-strip good stagger" style="font-size:13.5px;">
+            <span><strong>Null-control check:</strong> Running the identical pipeline on shuffled pairs verifies <strong>≤ 1 concept</strong> per modality. Most clusters survive partial correlation controlling for their top-5 co-occurring clusters!</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 29: FORMAT OF NEURAL ACTIVITY — 6 PERTURBATIONS (BPD FIG 6)
+         =================================================================== -->
+    <section class="slide" data-title="Format of Neural Activity: 6 Perturbations (BPD Fig. 6)" data-act="Act III · BPD"
+      data-notes="Six clean perturbations on the held-out film (BPD Figure 6) characterizing the FORMAT of neural activity — and bringing Universal Brain Model right back into the finale! (a) Untrained random target encoders collapse to ~0.55–0.60, proving BPD leverages genuine semantic structure. (b) Fewer than 64–100 dimensions carry nearly all decodable perception! (c) Even 7 mm surface smoothing hurts decoding — the neural code is fine-grained. (d) Decoding peaks at 20 TRs (~30 s). (e) Zero-shot transfer to a new person drops to 41–55%, yet fine-tuning on just 5% recovers 77–90%! (f) Universal Brain Model pretraining beats from-scratch at EVERY data size from 10 minutes all the way to 63 hours!">
+      <div class="slide-inner">
+        <div class="slide-head stagger">
+          <span class="kicker"><span class="dot"></span> Act III · Neural Code Properties (BPD Figure 6 · Held-Out Film)</span>
+          <h2 class="title">Compact, fine-grained, 30-s context — <span class="grad-text">and boosted by UBM</span></h2>
+        </div>
+
+        <div class="body-grow" style="gap:12px;">
+          <div class="card-light stagger" style="flex:1; min-height:0; padding:12px 16px;">
+            <img src="assets/figs/bpd_format.png" alt="Six perturbation analyses of Brain Perception Decoder (BPD Figure 6)" />
+          </div>
+
+          <div class="grid-3 stagger" style="gap:10px;">
+            <div class="card" style="padding:11px 14px;">
+              <div style="font-size:12px; font-weight:700; color:var(--eeg);">b–c · Low-Dim &amp; Fine-Grained</div>
+              <p style="font-size:12.5px; color:var(--ink-2); margin-top:3px;"><strong>&lt;64–100 dims</strong> capture almost all decodable content, yet even <strong>7 mm smoothing</strong> degrades decoding.</p>
+            </div>
+            <div class="card" style="padding:11px 14px;">
+              <div style="font-size:12px; font-weight:700; color:var(--meg);">d–e · 30 s Context &amp; Individuality</div>
+              <p style="font-size:12.5px; color:var(--ink-2); margin-top:3px;">Peaks at <strong>20 TRs (~30 s)</strong>. Zero-shot new person keeps 41–55%, but <strong>5% finetuning recovers 77–90%</strong>.</p>
+            </div>
+            <div class="card" style="padding:11px 14px; border-color:rgba(244,114,182,0.4);">
+              <div style="font-size:12px; font-weight:700; color:var(--fmri);">f · UBM Pretraining Wins Everywhere</div>
+              <p style="font-size:12.5px; color:var(--ink-2); margin-top:3px;">Initializing from <strong>Universal Brain Model</strong> beats from-scratch at <em>every</em> data size (<strong>10 min → 63 h</strong>, p &lt; 0.05).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 30: INCEPTION VS. REALITY — LIMITS & ETHICS
+         =================================================================== -->
+    <section class="slide" data-title="Inception vs. Reality: Limits & Ethics" data-act="Synthesis"
+      data-notes="Close the Inception narrative loop with complete scientific honesty! Emphasize: (1) BPD decodes PERCEIVED movies, NOT private thoughts, imagination, or dreams — the paper's Ethics section stresses this directly. (2) Physics & consent are huge barriers: tens of hours inside a multi-ton 3T scanner + active cooperation + poor zero-shot transfer across individuals. (3) Generative priors hallucinate plausible sitcom details rather than exact pixels or faces. (4) No structural T1w or diffusion MRI yet, and subject-level clinical fMRI diagnosis stays modest. On the bright side: genuine scaling blueprint, small-cohort hospital transfer, automated seizure/sleep pre-scoring, and covert consciousness detection in unresponsive ICU patients (Owen 2006; Bodien NEJM 2024).">
+      <div class="slide-inner">
+        <div class="slide-head stagger">
+          <span class="kicker"><span class="dot"></span> Reality Check · Closing the Inception Loop</span>
+          <h2 class="title">Inception vs. Reality: <span class="grad-text">what works — and what doesn’t</span></h2>
+        </div>
+
+        <div class="body-grow grid-2">
+          <div class="card stagger" style="border-top:3px solid var(--fnirs); display:flex; flex-direction:column; gap:14px;">
+            <span class="badge fnirs" style="align-self:flex-start;">Not Mind-Reading · Explicit Paper Limits</span>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div>
+                <h3 style="font-size:16px;">1. Perception ≠ Private Imagination or Dreams</h3>
+                <p style="font-size:13.5px; color:var(--ink-2); margin-top:3px; line-height:1.45;">
+                  BPD reconstructs <em>watched movies</em>, not private thoughts, intentions, or recall — which remain far weaker and harder to decode in fMRI.
+                </p>
+              </div>
+              <div>
+                <h3 style="font-size:16px;">2. Physics &amp; Consent Are Hard Barriers</h3>
+                <p style="font-size:13.5px; color:var(--ink-2); margin-top:3px; line-height:1.45;">
+                  Requires tens of hours inside a multi-ton <strong>3T MRI scanner</strong>, active cooperation, and per-person adaptation (poor zero-shot transfer across brains).
+                </p>
+              </div>
+              <div>
+                <h3 style="font-size:16px;">3. Generative Priors Hallucinate Plausible Details</h3>
+                <p style="font-size:13.5px; color:var(--ink-2); margin-top:3px; line-height:1.45;">
+                  Captures the <em>gist</em> — not exact pixels, actor identities, or verbatim words; diffusion/LLM priors fill in stereotyped sitcom details.
+                </p>
+              </div>
+              <div>
+                <h3 style="font-size:16px;">4. Missing Modalities &amp; Modest Trait/Dx Scores</h3>
+                <p style="font-size:13.5px; color:var(--ink-2); margin-top:3px; line-height:1.45;">
+                  No anatomical/structural MRI, no diffusion MRI, no single-neuron spikes yet — and subject-level clinical fMRI diagnosis remains modest.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card stagger" style="border-top:3px solid var(--meg); display:flex; flex-direction:column; justify-content:space-between; gap:14px; background:linear-gradient(160deg, rgba(16,22,36,0.9), rgba(47,211,187,0.07));">
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <span class="badge meg" style="align-self:flex-start;">Genuine Scientific &amp; Clinical Breakthrough</span>
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <div>
+                  <h3 style="font-size:16px;">1. Shared Yardstick &amp; Scaling Blueprint</h3>
+                  <p style="font-size:13.5px; color:var(--ink-2); margin-top:3px; line-height:1.45;">
+                    <strong>NeuralBench + UBM</strong> unify 5 fragmented fields into one open-source benchmark and prove predictable scaling laws for human brain recordings.
+                  </p>
+                </div>
+                <div>
+                  <h3 style="font-size:16px;">2. Data-Scarce Modalities &amp; Small Cohorts Win</h3>
+                  <p style="font-size:13.5px; color:var(--ink-2); margin-top:3px; line-height:1.45;">
+                    Pretraining on 113k h lifts MEG, fNIRS, and <strong>3%-label</strong> clinical settings — directly relevant to hospital studies.
+                  </p>
+                </div>
+                <div>
+                  <h3 style="font-size:16px;">3. Real Bedside Horizons</h3>
+                  <p style="font-size:13.5px; color:var(--ink-2); margin-top:3px; line-height:1.45;">
+                    Pre-scoring overnight sleep, flagging ICU/EMU seizures, motor BCIs — and potentially detecting <strong>covert consciousness</strong> in unresponsive patients (<em>Owen 2006; Bodien NEJM 2024</em>).
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="cite" style="padding-top:10px; border-top:1px solid var(--border);">
+              UBM Model Card: research use only (CC BY-NC 4.0 weights, MIT code); not cleared for standalone clinical diagnosis.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 31 (NEW!): META FAIR NEUROAI STACK ↔ ORIGAMI LAB AT THE NEURO
+         =================================================================== -->
+    <section class="slide" data-title="Meta FAIR NeuroAI Stack ↔ ORIGAMI Lab" data-act="Synthesis"
+      data-notes="FINAL MAIN SLIDE — verified directly against neurodatascience.github.io (ORIGAMI Lab)! Walk through how Meta FAIR's 4-layer open NeuroAI stack mirrors AND directly complements ORIGAMI Lab's core work: (1) Discovery: Meta pulls centralized public archives (NeuralFetch); ORIGAMI builds Neurobagel + Cohort Creator for federated discovery across private clinical sites like ENIGMA-PD & ParkCore! (2) Standardization & QC: Meta built NeuralSet; ORIGAMI builds Nipoppy + MRIQC for clinical-imaging BIDS/derivative pipelines! (3) Confound & Reliability Audits: Meta built NeuralBench; ORIGAMI built NeuroCI, PydFC validation & dataset-shift benchmarks! (4) Modeling: Meta built centralized functional AI (UBM → TRIBE / BPD); ORIGAMI builds Federated Learning, Normative Brain Aging / PD Modeling, dMRI (fwDTI), and Task-dFC — literally the missing structural, lifespan, and federated clinical bridge! Open the floor for discussion (remind yourself you have 3 backup slides A1–A3 ready via Grid G!).">
+      <div class="slide-inner">
+        <div class="slide-head stagger">
+          <span class="kicker"><span class="dot"></span> Open Discussion · ORIGAMI Lab at The Neuro (McGill)</span>
+          <h2 class="title">Meta’s NeuroAI stack <span class="grad-text">↔ ORIGAMI Lab</span>: where we bridge the gap</h2>
+        </div>
+
+        <div class="body-grow" style="gap:14px;">
+          <div class="stack-grid stagger">
+            <div class="stack-head">Layer</div>
+            <div class="stack-head" style="color:var(--eeg);">Meta FAIR Stack (Public / Centralized)</div>
+            <div class="stack-head" style="color:var(--meg);">ORIGAMI Lab (Clinical / Federated)</div>
+            <div class="stack-head" style="color:var(--ieeg);">Where They Complement Each Other</div>
+
+            <!-- Row 1 -->
+            <div class="stack-cell layer-tag"><span class="badge eeg">1 · Discovery</span></div>
+            <div class="stack-cell is-meta"><div><strong>NeuralFetch</strong> — downloads centralized open archives (OpenNeuro, NEMAR, DABI, HCP).</div></div>
+            <div class="stack-cell is-origami"><div><strong>Neurobagel + Cohort Creator</strong> — decentralized federated search across institutions (<em>ENIGMA-PD, ParkCore</em>).</div></div>
+            <div class="stack-cell is-bridge"><div>Public archives saturate; <strong>federated discovery</strong> is how brain AI reaches private hospital cohorts.</div></div>
+
+            <!-- Row 2 -->
+            <div class="stack-cell layer-tag"><span class="badge meg">2 · Pipelines</span></div>
+            <div class="stack-cell is-meta"><div><strong>NeuralSet</strong> — minimal unified pipelines (MNI305, fs_LR 91k) + 5 Signal QC tasks.</div></div>
+            <div class="stack-cell is-origami"><div><strong>Nipoppy + MRIQC</strong> — reproducible clinical-imaging BIDS, Boutiques containers &amp; tracking dashboards.</div></div>
+            <div class="stack-cell is-bridge"><div>Shared proof: <strong>reproducible harmonization &amp; QC</strong> is 80% of scaling neuro-AI.</div></div>
+
+            <!-- Row 3 -->
+            <div class="stack-cell layer-tag"><span class="badge fnirs">3 · Validation</span></div>
+            <div class="stack-cell is-meta"><div><strong>NeuralBench (+ Lite)</strong> — leak-proof splits exposing timing &amp; acquisition-site shortcuts.</div></div>
+            <div class="stack-cell is-origami"><div><strong>NeuroCI · PydFC · Dataset-Shift Audits</strong> — continuous cross-pipeline &amp; replicability testing.</div></div>
+            <div class="stack-cell is-bridge"><div>Same test-driven DNA: <strong>audit confounds &amp; shifts</strong> before trusting clinical biomarkers.</div></div>
+
+            <!-- Row 4 -->
+            <div class="stack-cell layer-tag"><span class="badge fmri">4 · Modeling</span></div>
+            <div class="stack-cell is-meta"><div><strong>UBM → TRIBE / BPD</strong> — centralized <em>functional</em> brain representation, encoding &amp; decoding.</div></div>
+            <div class="stack-cell is-origami"><div><strong>Federated Learning · Normative Aging/PD · dMRI (fwDTI) · Task-dFC</strong>.</div></div>
+            <div class="stack-cell is-bridge"><div>ORIGAMI directly tackles UBM’s gaps: <strong>privacy-preserving FL</strong>, <strong>white-matter dMRI</strong> &amp; <strong>individual lifespan deviations</strong>!</div></div>
+          </div>
+
+          <div class="callout-strip stagger" style="background:rgba(255,255,255,0.05); border-color:var(--border-hi);">
+            <div style="display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center; font-size:12.5px;">
+              <span><strong>Try it today:</strong> <code>pip install universal-brain</code> · <code>pip install neuralbench</code></span>
+              <span class="cite">github.com/facebookresearch/universal-brain</span>
+              <span class="cite">huggingface.co/facebook/universal-brain-base</span>
+              <span class="cite">neurodatascience.github.io</span>
+            </div>
+            <strong class="grad-text" style="font-size:15px; white-space:nowrap;">Questions?</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 32 (BACKUP A1): RVQ vs MSE & HIGH-GAMMA POWER (FIG S11)
+         =================================================================== -->
+    <section class="slide" data-title="Backup A1: RVQ vs. MSE & High-Gamma Power (Fig. S11)" data-act="Backup Q&A" data-backup="true"
+      data-notes="Q&A Backup Slide A1 — pull up if someone asks 'How does one model handle 500 Hz oscillations AND 1 Hz BOLD?' or 'Why do frozen UBM tokens beat raw iEEG/EEG so dramatically?' Fast oscillatory signals (EEG/MEG/iEEG/fNIRS) predict discrete 4-level Residual Vector Quantizer (RVQ) codes (512 codes, 2048 for iEEG) via cross-entropy, avoiding blurry MSE averaging of phase-shifted waves; slow fMRI uses MSE + auxiliary mean/log-SD. Figure S11 proves frozen UBM tokens encode log high-gamma power (70–150 Hz) at r = 0.97 vs 0.00 from raw samples — explaining why linear readouts on UBM tokens crush raw voltage (r = 0.73 vs 0.24) and even 5-band powers (0.62)!">
+      <div class="slide-inner">
+        <div class="slide-head stagger">
+          <span class="kicker"><span class="pill" style="color:var(--fnirs); border-color:rgba(251,154,80,0.4);">Backup A1</span> Under the Hood · Appendix §B.6 (Figure S11)</span>
+          <h2 class="title">Why discrete RVQ codes? <span class="grad-text">Tokens capture high-gamma power</span></h2>
+        </div>
+
+        <div class="body-grow" style="gap:16px;">
+          <div class="grid-2" style="gap:16px;">
+            <div class="card stagger" style="border-left:3px solid var(--ieeg);">
+              <span class="badge ieeg">EEG · MEG · iEEG · fNIRS → Residual VQ</span>
+              <p style="font-size:14px; color:var(--ink-2); margin-top:10px; line-height:1.5;">
+                4-level residual vector quantizer (<strong>512 codes</strong>; <strong>2,048</strong> for iEEG), k-means initialized &amp; frozen after 1,000 steps. Cross-entropy avoids blurry MSE averaging over fast, non-phase-locked oscillations (+ auxiliary log-SD keeps amplitude!).
+              </p>
+            </div>
+            <div class="card stagger" style="border-left:3px solid var(--fmri);">
+              <span class="badge fmri">fMRI (+ iEEG hybrid) → Continuous MSE</span>
+              <p style="font-size:14px; color:var(--ink-2); margin-top:10px; line-height:1.5;">
+                Slow 1 Hz BOLD signals across <strong>360 Glasser + 47 subcortical parcels</strong> are regressed directly via MSE on z-scored patches plus auxiliary mean &amp; log-SD targets (iEEG combines both RVQ + MSE!).
+              </p>
+            </div>
+          </div>
+
+          <div class="card-light stagger" style="flex:1; min-height:0; padding:16px 24px;">
+            <img src="assets/figs/ubm_figS11_highgamma.png" alt="Oscillatory high-gamma power captured in frozen UBM tokens (Figure S11)" />
+          </div>
+
+          <div class="callout-strip good stagger" style="font-size:13.5px;">
+            <span><strong>Figure S11 insight (ECoG hand grip):</strong> A linear ridge predicts <strong>70–150 Hz high-gamma power</strong> from frozen UBM tokens at <strong>r = 0.97</strong> (vs. <strong>0.00</strong> from raw voltage samples!) — and decodes grip hand at <strong>r = 0.73</strong> vs. 0.62 for 5-band powers (p &lt; 0.001).</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 33 (BACKUP A2): TRANSPARENCY CHECK — SINGLE VS AVG & v0.1 WEIGHTS
+         =================================================================== -->
+    <section class="slide" data-title="Backup A2: Single-Subj vs. Avg & Open Weights Caveats" data-act="Backup Q&A" data-backup="true"
+      data-notes="Q&A Backup Slide A2 — two sharp transparency points PIs frequently ask about: (1) Single-participant vs 4-subject average in BPD: EVERY quantitative plot (Figs. 2, 3, 5, 6) evaluates SINGLE-TRIAL INDIVIDUAL decoding (one subject's first viewing, zero averaging), while the Figure 4 / Slide 25 video showcase averages the 4 CNeuroMod subjects' encodings for higher SNR. (2) Open UBM Weights (Table S6 / GitHub README): public Hugging Face weights (v0.1: xtiny 1.6M, tiny 5.3M, small 21M, base 85M) are CC BY-NC 4.0 and were trained for 90k steps on the cleared public subset (not the exact 396k-step paper run); the 308M Large checkpoint and updated runs are listed as 'coming soon'.">
+      <div class="slide-inner">
+        <div class="slide-head stagger">
+          <span class="kicker"><span class="pill" style="color:var(--fnirs); border-color:rgba(251,154,80,0.4);">Backup A2</span> Transparency &amp; Fine Print</span>
+          <h2 class="title">Two caveats every <span class="grad-text">sharp reviewer will ask about</span></h2>
+        </div>
+
+        <div class="body-grow" style="gap:16px; justify-content:center;">
+          <div class="grid-2" style="align-items:stretch;">
+          <div class="card stagger" style="border-top:3px solid var(--fmri); display:flex; flex-direction:column; gap:12px;">
+            <span class="badge fmri" style="align-self:flex-start;">1 · BPD: Single-Subject vs. 4-Subject Average</span>
+            <h3 style="font-size:20px;">Quantitative Metrics Are 100% Single-Trial Individual</h3>
+            <p style="font-size:14px; color:var(--ink-2); line-height:1.55;">
+              During training, BPD randomly sees either 1 participant or the 4-subject mean encoding. At test time:
+            </p>
+            <ul style="padding-left:18px; display:flex; flex-direction:column; gap:8px; font-size:14px; color:var(--ink-2); line-height:1.5;">
+              <li><strong>Figs. 2, 3, 5, 6 (All Benchmarks &amp; AI Judge):</strong> strictly <strong>single-trial, individual-participant</strong> decoding (first viewing, zero averaging).</li>
+              <li><strong>Fig. 4 &amp; Online Demo Videos (Slide 25):</strong> decoded from the <strong>4-participant averaged brain encodings</strong> (group decoding) for cleaner visual/audio rendering.</li>
+            </ul>
+          </div>
+
+          <div class="card stagger" style="border-top:3px solid var(--eeg); display:flex; flex-direction:column; gap:12px;">
+            <span class="badge eeg" style="align-self:flex-start;">2 · UBM Open Checkpoints (Table S6 &amp; GitHub)</span>
+            <h3 style="font-size:20px;">What You Actually Get on Hugging Face Today</h3>
+            <table class="clean-table" style="font-size:13px;">
+              <thead>
+                <tr><th>Checkpoint</th><th class="num">Encoder</th><th class="num">+ Input Proj</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>universal-brain-xtiny</code></td><td class="num">1.6M</td><td class="num">46M</td><td class="c-meg">Open (v0.1)</td></tr>
+                <tr><td><code>universal-brain-tiny</code></td><td class="num">5.3M</td><td class="num">50M</td><td class="c-meg">Open (CPU Colab!)</td></tr>
+                <tr><td><code>universal-brain-small</code></td><td class="num">21M</td><td class="num">66M</td><td class="c-meg">Open (v0.1)</td></tr>
+                <tr><td><code>universal-brain-base</code></td><td class="num">85M</td><td class="num">130M</td><td class="c-meg">Open (v0.1)</td></tr>
+                <tr><td><code>universal-brain-large</code></td><td class="num">308M</td><td class="num">354M</td><td class="c-fnirs">Coming soon</td></tr>
+              </tbody>
+            </table>
+            <p class="cite">
+              Note: Released <code>v0.1</code> checkpoints were trained for 90k steps on the subset of studies cleared for redistribution (CC BY-NC 4.0 weights; MIT code).
+            </p>
+          </div>
+          </div>
+          <div class="callout-strip stagger" style="font-size:13.5px;">
+            <span><strong>Quickest hands-on test:</strong> Meta provides 5 runnable Colab notebooks (EEG/MEG/iEEG/fMRI/fNIRS) using <code>universal-brain-tiny</code> that run on a standard <strong>CPU in minutes</strong>!</span>
+            <span class="cite">github.com/facebookresearch/universal-brain</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SLIDE 34 (BACKUP A3): COMPUTE, STORAGE & LITE SUITE (FIGS S2 & S12)
+         =================================================================== -->
+    <section class="slide" data-title="Backup A3: Compute Budget & Lite Suites (Figs. S2 & S12)" data-act="Backup Q&A" data-backup="true"
+      data-notes="Q&A Backup Slide A3 — for infrastructure & compute questions ('Can an academic lab like ours actually run NeuralBench?'). Toggle between Figure S2 (Full NeuralBench disk & GPU-hour footprint: fMRI raw data is ~141 TB if you download everything; full benchmark sweeps take 3.7k–11.3k GPU-hours across all 60 baselines) and Figure S12 (NeuralBench-Lite validation: just 7 primary datasets per device takes ONLY 2–3% of the compute on EEG/MEG/iEEG and 23% on fMRI, yet tracks the full Extended leaderboard at Spearman rho = 0.94 EEG, 0.97 MEG, 0.98 fMRI!). Plus 5 Colab tutorials run on a standard CPU in minutes!">
+      <div class="slide-inner">
+        <div class="slide-head slide-head-row stagger">
+          <div>
+            <span class="kicker"><span class="pill" style="color:var(--fnirs); border-color:rgba(251,154,80,0.4);">Backup A3</span> Practical Compute · Appendix Figures S2 &amp; S12</span>
+            <h2 class="title">Running NeuralBench on <span class="grad-text">an academic lab budget</span></h2>
+          </div>
+          <div class="tabs" id="comp-tabs">
+            <button class="tab-btn is-on" data-cview="lite">Lite Suite Accuracy (Fig. S12)</button>
+            <button class="tab-btn" data-cview="cost">Full Storage &amp; GPU Cost (Fig. S2)</button>
+          </div>
+        </div>
+
+        <div class="body-grow" style="gap:14px;">
+          <div class="card-light stagger" style="flex:1; min-height:0; padding:14px 18px;">
+            <img id="comp-fig-img" src="assets/figs/ubm_figS12_lite.png" alt="NeuralBench Lite suites correlation with NeuralBench-Extended (Figure S12)" />
+          </div>
+          <div id="comp-caption" class="callout-strip good stagger" style="font-size:13.5px;">
+            <span><strong>NeuralBench-Lite (7 datasets/device, Fig. S12):</strong> Uses just <strong>2–3%</strong> of the compute on EEG/MEG/iEEG (23% on fMRI) while tracking full NeuralBench-Extended rankings at Spearman <strong>ρ = 0.94 (EEG), 0.97 (MEG), 0.98 (fMRI)</strong> — plus all 5 Colab tutorials run on a <strong>CPU in minutes</strong>!</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Presenter HUD -->
+  <div class="hud" aria-label="Presentation controls">
+    <div class="hud-group">
+      <button class="hud-btn" id="btn-prev" title="Previous slide (←)">←</button>
+      <span class="slide-counter" id="slide-counter">1 / 34</span>
+      <button class="hud-btn" id="btn-next" title="Next slide (→ / Space)">→</button>
+    </div>
+
+    <div class="hud-group">
+      <span class="hud-timer" id="hud-timer" title="Click to reset timer">00:00</span>
+      <button class="hud-btn" id="btn-presenter" title="Open dual-screen Presenter Window (P)">Presenter</button>
+      <button class="hud-btn" id="btn-notes" title="Toggle inline speaker notes (S)">Notes</button>
+      <button class="hud-btn" id="btn-grid" title="All slides overview (G)">Grid</button>
+      <button class="hud-btn" id="btn-fs" title="Fullscreen (F)">⛶</button>
+    </div>
+  </div>
+
+  <!-- Collapsible Inline Speaker Notes Drawer -->
+  <aside class="notes-drawer" id="notes-drawer" aria-label="Speaker notes">
+    <h4 id="notes-title">Speaker Notes · Slide 1</h4>
+    <p id="notes-body"></p>
+  </aside>
+
+  <!-- Slide Overview Modal -->
+  <div class="overview-modal" id="overview-modal" aria-label="Slide overview">
+    <div style="max-width:1400px; margin:0 auto; display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <span class="kicker"><span class="dot"></span> Overview</span>
+        <h2 style="font-size:24px; margin-top:4px;">Jump to Any Slide (31 main + 3 Q&amp;A backup)</h2>
+      </div>
+      <button class="action-btn" id="btn-close-grid">Close (Esc / G)</button>
+    </div>
+    <div class="overview-grid" id="overview-grid"></div>
+  </div>
+
+  <!-- Local Offline Meta Assets + Deck Engine -->
+  <script src="assets/data/ubm_data.js"></script>
+  <script src="assets/constellation/formations_0.js"></script>
+  <script src="assets/constellation/formations_1.js"></script>
+  <script src="assets/constellation/formations_2.js"></script>
+  <script src="assets/constellation/formations_3.js"></script>
+  <script src="assets/constellation/hero.js"></script>
+  <script src="deck.js"></script>
+</body>
+</html>
