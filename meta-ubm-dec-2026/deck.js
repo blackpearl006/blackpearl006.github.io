@@ -260,7 +260,8 @@
     } else if (msg.type === "nav" && typeof msg.index === "number") {
       goTo(msg.index);
     } else if (msg.type === "delta" && typeof msg.delta === "number") {
-      goTo(current + msg.delta);
+      if (msg.delta > 0) stepNext();
+      else stepPrev();
     } else if (msg.type === "resetTimer") {
       resetTimer();
     }
@@ -275,9 +276,81 @@
   });
 
   // Slide lifecycle hook placeholders (populated below)
+  let startMaeLoop = () => {};
+  let stopMaeLoop = () => {};
   let startTypingReplay = () => {};
   let stopSeizureSweep = () => {};
   let pauseBpdVideos = () => {};
+
+  // Smart Auto-Panel Sequencer: Next (→ / Space / button) visits any unseen panel first!
+  const PANEL_TAB_IDS = {
+    2:  "mod-view-tabs",   // Slide 3: 5 Live 3D Modalities -> Space x Time
+    5:  "nb-view-tabs",    // Slide 6: Interactive Task Explorer -> Fig 2b
+    7:  "conf-mode-tabs",  // Slide 8: Old Naive Splits -> NeuralBench Fixed Splits
+    9:  "corpus-tabs",     // Slide 10: Raw Hours -> Batch Share -> Fig 1 Overview
+    12: "scale-mode-tabs", // Slide 13: 4a Compute -> 4b Loss->Benchmark
+    21: "bpd-arch-tabs",   // Slide 22: Ext Fig 1 Detailed -> Fig 1 Overview
+    22: "bpd-bench-tabs",  // Slide 23: 17-Metric Radars -> Full Bars + Oracle
+  };
+  let seenTabBtns = new Set();
+  const btnNextEl = document.getElementById("btn-next");
+
+  function getSlideTabBtns(slideIdx) {
+    const id = PANEL_TAB_IDS[slideIdx];
+    if (!id) return [];
+    const el = document.getElementById(id);
+    return el ? [...el.querySelectorAll(".tab-btn")] : [];
+  }
+
+  function refreshNextHint() {
+    if (!btnNextEl) return;
+    const btns = getSlideTabBtns(current);
+    const hasUnseen = btns.some((b) => !seenTabBtns.has(b));
+    btnNextEl.textContent = hasUnseen ? "→·" : "→";
+    btnNextEl.title = hasUnseen ? "Next unseen panel on this slide (→ / Space)" : "Next slide (→ / Space)";
+  }
+
+  function initSlidePanels(slideIdx) {
+    seenTabBtns = new Set();
+    const btns = getSlideTabBtns(slideIdx);
+    const active = btns.find((b) => b.classList.contains("is-on")) || btns[0];
+    if (active) seenTabBtns.add(active);
+    refreshNextHint();
+  }
+
+  // Mark any manually clicked panel tab as seen immediately
+  Object.values(PANEL_TAB_IDS).forEach((id) => {
+    document.getElementById(id)?.addEventListener("click", (e) => {
+      const b = e.target.closest(".tab-btn");
+      if (b) {
+        seenTabBtns.add(b);
+        setTimeout(refreshNextHint, 10);
+      }
+    });
+  });
+
+  function stepNext() {
+    const btns = getSlideTabBtns(current);
+    const unseen = btns.find((b) => !seenTabBtns.has(b));
+    if (unseen) {
+      seenTabBtns.add(unseen);
+      unseen.click();
+      refreshNextHint();
+      return;
+    }
+    goTo(current + 1);
+  }
+
+  function stepPrev() {
+    const btns = getSlideTabBtns(current);
+    const activeIdx = btns.findIndex((b) => b.classList.contains("is-on"));
+    if (activeIdx > 0) {
+      btns[activeIdx - 1].click();
+      refreshNextHint();
+      return;
+    }
+    goTo(current - 1);
+  }
 
   function updateUI() {
     slides.forEach((sl, i) => {
@@ -302,16 +375,22 @@
     // Update overview selection
     [...overviewGrid.children].forEach((c, i) => c.classList.toggle("is-current", i === current));
 
+    // Reset unseen panel tracker for newly entered slide
+    initSlidePanels(current);
+
     // Hash sync (skip in preview iframe to keep parent history clean)
     if (!IS_PREVIEW) {
       try { history.replaceState(null, "", `#${current + 1}`); } catch (_) {}
     }
 
-    // Slide-specific lifecycle hooks (exact 0-based v2 indices!)
+    // Slide-specific lifecycle hooks (exact 0-based indices)
     // 1 = Slide 2 (Hero Constellation), 2 = Slide 3 (5 WebGL Devices)
     if (current === 1 || current === 2) {
       setTimeout(() => window.dispatchEvent(new Event("resize")), 60);
     }
+    // 3 = Slide 4 (Auto-looping MAE 75% Masking Game)
+    if (current === 3 && !IS_PREVIEW) startMaeLoop();
+    else stopMaeLoop();
     // 16 = Slide 17 (Keystroke Typing Replay + NOD Retrieval)
     if (current === 16 && !IS_PREVIEW) {
       startTypingReplay();
@@ -320,14 +399,14 @@
     if (current !== 17) {
       stopSeizureSweep();
     }
-    // 21 = Slide 22 (Act III BPD Divider + Ribbon Video)
+    // 20 = Slide 21 (Part 3 BPD Divider + Ribbon Video)
     const ribbonVid = document.getElementById("bpd-ribbon-vid");
     if (ribbonVid) {
-      if (current === 21 && !IS_PREVIEW) ribbonVid.play().catch(() => {});
+      if (current === 20 && !IS_PREVIEW) ribbonVid.play().catch(() => {});
       else ribbonVid.pause();
     }
-    // 24 = Slide 25 (BPD Live 4-Scene Player)
-    if (current !== 24) {
+    // 23 = Slide 24 (BPD Live 4-Scene Player)
+    if (current !== 23) {
       pauseBpdVideos();
     }
 
@@ -353,8 +432,8 @@
     btnGrid.classList.toggle("is-on", open);
   }
 
-  document.getElementById("btn-prev")?.addEventListener("click", () => goTo(current - 1));
-  document.getElementById("btn-next")?.addEventListener("click", () => goTo(current + 1));
+  document.getElementById("btn-prev")?.addEventListener("click", () => stepPrev());
+  btnNextEl?.addEventListener("click", () => stepNext());
   btnNotes?.addEventListener("click", () => toggleNotes());
   btnPresenter?.addEventListener("click", () => openPresenterWindow());
   btnGrid?.addEventListener("click", () => toggleGrid());
@@ -389,10 +468,10 @@
 
       if (e.key === "ArrowRight" || e.key === "PageDown" || (e.key === " " && tag !== "BUTTON")) {
         e.preventDefault();
-        goTo(current + 1);
+        stepNext();
       } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
         e.preventDefault();
-        goTo(current - 1);
+        stepPrev();
       } else if (e.key === "Home") {
         e.preventDefault();
         goTo(0);
@@ -409,7 +488,10 @@
       if (touchStartX === null) return;
       const dx = e.changedTouches[0].clientX - touchStartX;
       touchStartX = null;
-      if (Math.abs(dx) > 55) goTo(current + (dx < 0 ? 1 : -1));
+      if (Math.abs(dx) > 55) {
+        if (dx < 0) stepNext();
+        else stepPrev();
+      }
     }, { passive: true });
   }
 
@@ -491,26 +573,22 @@
     const svgEl = document.getElementById("spacetime-svg");
     if (!svgEl) return;
 
-    const W = 920, H = 276;
-    const pad = { l: 78, r: 34, t: 32, b: 48 };
-    // X = log10(ms): 0 (1 ms) -> 4 (10,000 ms = 10 s)
-    // Y = log10(mm): -0.5 (0.3 mm, top) -> 1.85 (70 mm, bottom)
-    const minLX = -0.25, maxLX = 4.1;
-    const minLY = -0.58, maxLY = 1.92;
+    const W = 980, H = 390;
+    const pad = { l: 108, r: 36, t: 44, b: 64 };
+    const minLX = -0.28, maxLX = 4.25;
+    const minLY = -0.60, maxLY = 1.95;
 
     const sx = (ms) => pad.l + ((Math.log10(ms) - minLX) / (maxLX - minLX)) * (W - pad.l - pad.r);
     const sy = (mm) => pad.t + ((Math.log10(mm) - minLY) / (maxLY - minLY)) * (H - pad.t - pad.b);
 
     let svg = "";
 
-    // Subtle background zones: Electrophysiology vs Hemodynamics (labels placed cleanly above plot)
     const xSplit = sx(150);
-    svg += `<rect x="${pad.l}" y="${pad.t}" width="${(xSplit - pad.l).toFixed(1)}" height="${H - pad.t - pad.b}" fill="rgba(90,162,255,0.05)" rx="6" />`;
-    svg += `<rect x="${xSplit.toFixed(1)}" y="${pad.t}" width="${(W - pad.r - xSplit).toFixed(1)}" height="${H - pad.t - pad.b}" fill="rgba(244,114,182,0.05)" rx="6" />`;
-    svg += `<text x="${((pad.l + xSplit) / 2).toFixed(1)}" y="${pad.t - 10}" fill="rgba(160,196,255,0.78)" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1">DIRECT NEURAL (MILLISECOND SCALE)</text>`;
-    svg += `<text x="${((xSplit + W - pad.r) / 2).toFixed(1)}" y="${pad.t - 10}" fill="rgba(249,168,212,0.78)" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1">HEMODYNAMIC / VASCULAR (~SECOND SCALE)</text>`;
+    svg += `<rect x="${pad.l}" y="${pad.t}" width="${(xSplit - pad.l).toFixed(1)}" height="${H - pad.t - pad.b}" fill="rgba(90,162,255,0.06)" rx="8" />`;
+    svg += `<rect x="${xSplit.toFixed(1)}" y="${pad.t}" width="${(W - pad.r - xSplit).toFixed(1)}" height="${H - pad.t - pad.b}" fill="rgba(244,114,182,0.06)" rx="8" />`;
+    svg += `<text x="${((pad.l + xSplit) / 2).toFixed(1)}" y="${pad.t - 14}" fill="#9fc7ff" font-size="16" font-weight="800" text-anchor="middle" letter-spacing="1">DIRECT NEURAL (MILLISECONDS)</text>`;
+    svg += `<text x="${((xSplit + W - pad.r) / 2).toFixed(1)}" y="${pad.t - 14}" fill="#f9a8d4" font-size="16" font-weight="800" text-anchor="middle" letter-spacing="1">HEMODYNAMIC (~SECONDS)</text>`;
 
-    // Grid lines X (ms)
     const xTicks = [
       [1, "1 ms"],
       [10, "10 ms"],
@@ -520,12 +598,11 @@
     ];
     xTicks.forEach(([ms, label]) => {
       const x = sx(ms);
-      svg += `<line x1="${x.toFixed(1)}" y1="${pad.t}" x2="${x.toFixed(1)}" y2="${H - pad.b}" stroke="rgba(255,255,255,0.08)" />`;
-      svg += `<text x="${x.toFixed(1)}" y="${H - pad.b + 18}" fill="#939eb6" font-size="11.5" text-anchor="middle">${label}</text>`;
+      svg += `<line x1="${x.toFixed(1)}" y1="${pad.t}" x2="${x.toFixed(1)}" y2="${H - pad.b}" stroke="rgba(255,255,255,0.09)" />`;
+      svg += `<text x="${x.toFixed(1)}" y="${H - pad.b + 24}" fill="#cbd5e1" font-size="16" font-weight="600" text-anchor="middle">${label}</text>`;
     });
-    svg += `<text x="${(pad.l + W - pad.r) / 2}" y="${H - 8}" fill="#cbd5e1" font-size="12" font-weight="600" text-anchor="middle">Temporal Resolution (log scale · faster left ←)</text>`;
+    svg += `<text x="${(pad.l + W - pad.r) / 2}" y="${H - 10}" fill="#f5f7fc" font-size="18" font-weight="700" text-anchor="middle">Temporal Resolution (log scale · faster left ←)</text>`;
 
-    // Grid lines Y (mm)
     const yTicks = [
       [0.5, "0.5 mm"],
       [2, "2 mm"],
@@ -534,30 +611,29 @@
     ];
     yTicks.forEach(([mm, label]) => {
       const y = sy(mm);
-      svg += `<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.08)" />`;
-      svg += `<text x="${pad.l - 10}" y="${(y + 4).toFixed(1)}" fill="#939eb6" font-size="11.5" text-anchor="end">${label}</text>`;
+      svg += `<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.09)" />`;
+      svg += `<text x="${pad.l - 14}" y="${(y + 6).toFixed(1)}" fill="#cbd5e1" font-size="16" font-weight="600" text-anchor="end">${label}</text>`;
     });
-    svg += `<text x="18" y="${(pad.t + H - pad.b) / 2}" fill="#cbd5e1" font-size="12" font-weight="600" text-anchor="middle" transform="rotate(-90 18 ${(pad.t + H - pad.b) / 2})">Spatial Resolution (finer ↑)</text>`;
+    svg += `<text x="24" y="${(pad.t + H - pad.b) / 2}" fill="#f5f7fc" font-size="18" font-weight="700" text-anchor="middle" transform="rotate(-90 24 ${(pad.t + H - pad.b) / 2})">Spatial Resolution (finer ↑)</text>`;
 
-    // 5 Modality bubbles (area proportional to sqrt(pretraining hours))
     const mods = [
-      { id: "ieeg",  name: "iEEG",  ms: 2.2,  mm: 0.75, hours: 61.1, sub: "Invasive · 500 Hz · 61.1k h",  color: "#a283f2", dx: 42,  dy: -4,  anchor: "start" },
-      { id: "meg",   name: "MEG",   ms: 3.8,  mm: 5.5,  hours: 1.6,  sub: "Non-invasive · 200 Hz · 1.6k h", color: "#2fd3bb", dx: 24,  dy: -2,  anchor: "start" },
-      { id: "eeg",   name: "EEG",   ms: 2.6,  mm: 24,   hours: 42.3, sub: "Scalp cap · 200 Hz · 42.3k h", color: "#5aa2ff", dx: 38,  dy: 2,   anchor: "start" },
-      { id: "fmri",  name: "fMRI",  ms: 1500, mm: 2.0,  hours: 6.5,  sub: "Whole-brain BOLD · ~1.5 s · 6.5k h", color: "#f472b6", dx: 28,  dy: -2,  anchor: "start" },
-      { id: "fnirs", name: "fNIRS", ms: 900,  mm: 20,   hours: 1.5,  sub: "Cortical light · ~1 s · 1.5k h", color: "#fb9a50", dx: 22,  dy: 2,   anchor: "start" },
+      { id: "ieeg",  name: "iEEG",  ms: 2.2,  mm: 0.72, hours: 61.1, sub: "Invasive · 500 Hz",      color: "#a283f2" },
+      { id: "meg",   name: "MEG",   ms: 4.5,  mm: 5.0,  hours: 1.6,  sub: "Magnetic · 200 Hz",      color: "#2fd3bb" },
+      { id: "eeg",   name: "EEG",   ms: 2.6,  mm: 24,   hours: 42.3, sub: "Scalp cap · 200 Hz",     color: "#5aa2ff" },
+      { id: "fmri",  name: "fMRI",  ms: 1400, mm: 2.0,  hours: 6.5,  sub: "Whole-brain BOLD",       color: "#f472b6" },
+      { id: "fnirs", name: "fNIRS", ms: 850,  mm: 21,   hours: 1.5,  sub: "Cortical light · ~1 s",  color: "#fb9a50" },
     ];
 
     mods.forEach((m) => {
       const cx = sx(m.ms);
       const cy = sy(m.mm);
-      const r = Math.max(18, Math.min(34, 13 + Math.sqrt(m.hours) * 2.65));
-      const innerFs = r < 21 ? 10.5 : 12.5;
-      svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r + 6).toFixed(1)}" fill="${m.color}" fill-opacity="0.13" />`;
-      svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${m.color}" fill-opacity="0.32" stroke="${m.color}" stroke-width="2.2" />`;
-      svg += `<text x="${cx.toFixed(1)}" y="${(cy + 3.8).toFixed(1)}" fill="#fff" font-size="${innerFs}" font-weight="800" text-anchor="middle">${m.name}</text>`;
-      svg += `<text x="${(cx + Math.max(m.dx, r + 12)).toFixed(1)}" y="${(cy + m.dy).toFixed(1)}" fill="${m.color}" font-size="12.5" font-weight="700" text-anchor="${m.anchor}">${m.name} · ${m.hours}k h</text>`;
-      svg += `<text x="${(cx + Math.max(m.dx, r + 12)).toFixed(1)}" y="${(cy + m.dy + 15).toFixed(1)}" fill="#939eb6" font-size="11" text-anchor="${m.anchor}">${m.sub}</text>`;
+      const r = Math.max(26, Math.min(46, 20 + Math.sqrt(m.hours) * 3.3));
+      const innerFs = r < 30 ? 14 : 17;
+      svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r + 8).toFixed(1)}" fill="${m.color}" fill-opacity="0.14" />`;
+      svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${m.color}" fill-opacity="0.34" stroke="${m.color}" stroke-width="2.6" />`;
+      svg += `<text x="${cx.toFixed(1)}" y="${(cy + 6).toFixed(1)}" fill="#fff" font-size="${innerFs}" font-weight="800" text-anchor="middle">${m.name}</text>`;
+      svg += `<text x="${(cx + r + 14).toFixed(1)}" y="${(cy - 3).toFixed(1)}" fill="${m.color}" font-size="19" font-weight="800" text-anchor="start">${m.name} · ${m.hours}k h</text>`;
+      svg += `<text x="${(cx + r + 14).toFixed(1)}" y="${(cy + 18).toFixed(1)}" fill="#cbd5e1" font-size="15.5" text-anchor="start">${m.sub}</text>`;
     });
 
     svgEl.innerHTML = svg;
@@ -573,21 +649,28 @@
       modViewTabs.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("is-on", b === btn));
       const headsEl = document.getElementById("mod-view-heads");
       const stEl = document.getElementById("mod-view-spacetime");
-      if (headsEl) headsEl.style.display = mode === "heads" ? "" : "none";
-      if (stEl) stEl.style.display = mode === "spacetime" ? "block" : "none";
+      const botEl = document.getElementById("mod-bottom-cards");
+      if (headsEl) headsEl.style.display = mode === "heads" ? "flex" : "none";
+      if (stEl) stEl.style.display = mode === "spacetime" ? "flex" : "none";
+      // Hide bottom cards on Tab 2 so Space x Time graph takes ~70% of the slide!
+      if (botEl) botEl.style.display = mode === "heads" ? "" : "none";
       if (mode === "heads") setTimeout(() => window.dispatchEvent(new Event("resize")), 40);
     });
   }
 
   /* ========================================================================
-     4. SLIDE 4 — INTERACTIVE MASKED AUTOENCODER GRID
+     4. SLIDE 4 — AUTO-LOOPING MASKED AUTOENCODER GRID (PAUSE TO PLAY!)
      ======================================================================== */
   const maeGrid = document.getElementById("mae-grid");
   const maeCaption = document.getElementById("mae-caption");
+  const maeLoopBtn = document.getElementById("mae-loop-btn");
   const MAE_ROWS = 8, MAE_COLS = 16, MAE_N = MAE_ROWS * MAE_COLS;
   const MAE_COLORS = ["#5aa2ff", "#38bdf8", "#2fd3bb", "#a283f2", "#c084fc", "#f472b6", "#fb7185", "#fb9a50"];
+  const MAE_SEQ = ["raw", "mask", "pred"];
   let maeMask = new Set();
   let maeMode = "mask";
+  let maeLoopTimer = null;
+  let maeLoopWanted = true;
 
   function buildMaeMask() {
     const idxs = Array.from({ length: MAE_N }, (_, i) => i);
@@ -596,6 +679,12 @@
       [idxs[i], idxs[j]] = [idxs[j], idxs[i]];
     }
     maeMask = new Set(idxs.slice(0, Math.round(MAE_N * 0.75)));
+  }
+
+  function syncMaeTabs() {
+    document.querySelectorAll("#mae-tabs .tab-btn").forEach((b) => {
+      b.classList.toggle("is-on", b.dataset.mae === maeMode);
+    });
   }
 
   function renderMae() {
@@ -619,27 +708,242 @@
         maeGrid.appendChild(cell);
       }
     }
+    syncMaeTabs();
     if (maeMode === "raw") {
-      maeCaption.innerHTML = `<strong>Raw brain recording:</strong> 8 channels/regions × 16 time patches (0.5 s or 2 s each) — rich spatiotemporal waves across the cortex.`;
+      maeCaption.innerHTML = `<strong>1. Raw recording:</strong> 8 brain regions/sensors × 16 time patches (0.5 s or 2 s).`;
     } else if (maeMode === "mask") {
-      maeCaption.innerHTML = `<strong>75% hidden at random (96 of 128 patches):</strong> The shared encoder sees only 25% of patches — forcing deep contextual reasoning.`;
+      maeCaption.innerHTML = `<strong>2. Hide 75% at random:</strong> Encoder sees only 25% — forced to learn deep brain structure.`;
     } else {
-      maeCaption.innerHTML = `<strong>Reconstructed by UBM decoder:</strong> Predicts every missing brain patch <em>plus</em> what image, sound, or text the person experienced.`;
+      maeCaption.innerHTML = `<strong>3. Reconstruct:</strong> Predicts missing brain patches <em>plus</em> what the person saw/heard!`;
     }
   }
 
+  function updateMaeLoopBtn() {
+    if (!maeLoopBtn) return;
+    maeLoopBtn.textContent = maeLoopTimer ? "⏸ Pause Loop" : "▶ Auto-Loop";
+  }
+
+  stopMaeLoop = function () {
+    if (maeLoopTimer) {
+      clearInterval(maeLoopTimer);
+      maeLoopTimer = null;
+    }
+    updateMaeLoopBtn();
+  };
+
+  startMaeLoop = function () {
+    if (!maeLoopWanted || maeLoopTimer) { updateMaeLoopBtn(); return; }
+    maeLoopTimer = setInterval(() => {
+      const nextIdx = (MAE_SEQ.indexOf(maeMode) + 1) % MAE_SEQ.length;
+      if (nextIdx === 0) buildMaeMask();
+      maeMode = MAE_SEQ[nextIdx];
+      renderMae();
+    }, 2200);
+    updateMaeLoopBtn();
+  };
+
   buildMaeMask();
   renderMae();
+
+  maeLoopBtn?.addEventListener("click", () => {
+    if (maeLoopTimer) {
+      maeLoopWanted = false;
+      stopMaeLoop();
+    } else {
+      maeLoopWanted = true;
+      startMaeLoop();
+    }
+  });
   document.getElementById("mae-tabs")?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-mae]");
     if (!btn) return;
+    maeLoopWanted = false;
+    stopMaeLoop();
     maeMode = btn.dataset.mae;
-    document.querySelectorAll("#mae-tabs .tab-btn").forEach((b) => b.classList.toggle("is-on", b === btn));
     renderMae();
   });
   document.getElementById("mae-shuffle")?.addEventListener("click", () => {
+    maeLoopWanted = false;
+    stopMaeLoop();
     buildMaeMask();
     renderMae();
+  });
+
+  /* ========================================================================
+     4B. SLIDE 5 — NEURALBENCH KPI HOVER / CLICK SPOTLIGHT
+     ======================================================================== */
+  const KPI_INFO = {
+    tasks: {
+      badge: "74",
+      textColor: "var(--eeg)",
+      color: "rgba(90, 162, 255, 0.55)",
+      title: "74 Real Brain Tasks · 132 Task–Device Pairs",
+      desc: "Spans epileptic seizure detection, overnight sleep staging, typed Spanish keystrokes, continuous speech listening, and 1-in-100 visual recognition — balanced evenly across 7 domains so no single category dominates.",
+    },
+    datasets: {
+      badge: "99",
+      textColor: "var(--meg)",
+      color: "rgba(47, 211, 187, 0.55)",
+      title: "99 Public Datasets · 15,200 Human Brains",
+      desc: "17,800 hours of real human recordings gathered from OpenNeuro, NEMAR, HCP, ADNI, and clinical hospitals worldwide — harmonized into one uniform format so every model sees identical inputs.",
+    },
+    models: {
+      badge: "60",
+      textColor: "var(--ieeg)",
+      color: "rgba(162, 131, 242, 0.55)",
+      title: "60 Models Benchmarked Under Identical Rules",
+      desc: "40 Brain Foundation Models head-to-head against 20 classic Task-Specific CNNs & Transformers — every single model retrained and scored on identical splits across 3 random seeds.",
+    },
+    score: {
+      badge: "0–100",
+      textColor: "var(--fmri)",
+      color: "rgba(244, 114, 182, 0.55)",
+      title: "One Self-Contained 0–100 Normalized Scale",
+      desc: "0 equals a blind dummy predictor and 100 equals a perfect oracle. Any lab can score a brand-new brain model on 0–100 directly without having to re-run all 60 baselines.",
+    },
+  };
+  const kpiRow = document.getElementById("nb-kpi-row");
+  const kpiSpot = document.getElementById("kpi-spotlight");
+  if (kpiRow && kpiSpot) {
+    const showKpi = (key) => {
+      const info = KPI_INFO[key];
+      if (!info) return;
+      kpiRow.querySelectorAll(".act-kpi").forEach((c) => c.classList.toggle("is-active", c.dataset.kpi === key));
+      kpiSpot.style.borderColor = info.color;
+      const badgeEl = document.getElementById("kpi-sp-emoji");
+      badgeEl.className = "kpi-spotlight-emoji";
+      badgeEl.style.color = info.textColor;
+      badgeEl.style.borderColor = info.color;
+      badgeEl.textContent = info.badge;
+      document.getElementById("kpi-sp-title").textContent = info.title;
+      document.getElementById("kpi-sp-desc").textContent = info.desc;
+    };
+    kpiRow.querySelectorAll(".act-kpi[data-kpi]").forEach((card) => {
+      card.addEventListener("mouseenter", () => showKpi(card.dataset.kpi));
+      card.addEventListener("click", () => showKpi(card.dataset.kpi));
+    });
+  }
+
+  /* ========================================================================
+     4C. SLIDE 8 — ANIMATED 2-STEP CONFOUND CLOSER (NAIVE vs. NEURALBENCH)
+     ======================================================================== */
+  const confStage = document.getElementById("conf-bars-stage");
+  const confBanner = document.getElementById("conf-banner");
+  let confMode = "naive";
+
+  const CONF_ROWS = [
+    {
+      name: "HCP-YA Block Tasks (Run Timing Shortcut)",
+      sub: "Zero brain response needed — windows end BEFORE stimulus hits cortex!",
+      chance: 25,
+      naiveShortcut: 89.5,
+      naiveLabel: "85–94% (CHEATING!)",
+      fixedShortcut: 25,
+      fixedLabel: "Removed / Re-split → Chance ✓",
+      ubm: null,
+      best: null,
+    },
+    {
+      name: "ADNI Alzheimer’s / Dementia (3 classes · 10 unseen test hospitals)",
+      sub: "Naive split leaks hospital ID · NeuralBench tests on 10 unseen clinics",
+      chance: 33.3,
+      naiveShortcut: 46.1,
+      naiveLabel: "46.1% Site-Only (0 brain data!)",
+      fixedShortcut: 33.3,
+      fixedLabel: "33.3% Site-Only = Chance ✓",
+      ubm: 42.3,
+      best: 46.5,
+      bestName: "BNT",
+    },
+    {
+      name: "ADHD-200 (2 classes · 7 hospitals)",
+      sub: "Naive split leaks hospital ratio · NeuralBench balances within each site",
+      chance: 50.0,
+      naiveShortcut: 55.4,
+      naiveLabel: "55.4% Site-Only (0 brain data!)",
+      fixedShortcut: 50.0,
+      fixedLabel: "50.0% Site-Only = Chance ✓",
+      ubm: 54.0,
+      best: 60.7,
+      bestName: "CortexMAE-P",
+    },
+    {
+      name: "ABIDE I Autism (2 classes · 24 hospitals)",
+      sub: "Already near chance for site ID · real fMRI diagnosis stays hard",
+      chance: 50.0,
+      naiveShortcut: 51.0,
+      naiveLabel: "51.0% Site-Only",
+      fixedShortcut: 51.0,
+      fixedLabel: "51.0% Site-Only ✓",
+      ubm: 54.8,
+      best: 61.9,
+      bestName: "BNT",
+    },
+  ];
+
+  function renderConfStage() {
+    if (!confStage) return;
+    const isFixed = confMode === "fixed";
+
+    if (confBanner) {
+      confBanner.className = `callout-strip ${isFixed ? "good" : "warn"} stagger`;
+      confBanner.innerHTML = isFixed
+        ? `<span><strong>NeuralBench Fixed Splits:</strong> Every shortcut bar drops straight to <strong>chance</strong>. Now we see <em>honest</em> brain-model accuracy on unseen hospitals — revealing UBM is <strong>not</strong> SOTA on ADNI yet (<strong>42.3%</strong> vs. BNT <strong>46.5%</strong>).</span>`
+        : `<span><strong>Old Naive Splits (Shortcuts Allowed):</strong> Give a dumb classifier <strong>ZERO brain MRI data</strong> — only the hospital ID or scan timestamp — and it beats chance. Press <strong>→</strong> or click <strong>2. Fixed Splits</strong> to watch NeuralBench shut it down.</span>`;
+    }
+
+    // Build DOM once so bars smoothly CSS-transition width on toggle!
+    if (!confStage.children.length) {
+      confStage.innerHTML = CONF_ROWS.map((r, i) => `
+        <div class="conf-row" data-crow="${i}">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;">
+              <strong style="font-size:16.5px; color:#fff;">${r.name}</strong>
+              <span class="cite" style="font-size:13.5px;">Chance = <strong style="color:#fff;">${r.chance}%</strong> · ${r.sub}</span>
+            </div>
+            <div class="conf-real-scores" data-cscores="${i}" style="font-size:15px; white-space:nowrap; transition:opacity 350ms ease;"></div>
+          </div>
+          <div class="conf-track">
+            <div class="conf-chance-mark" style="left:${(r.chance * 0.72).toFixed(1)}%;"></div>
+            <div class="conf-bar" data-cbar="${i}" style="width:${(r.naiveShortcut * 0.72).toFixed(1)}%; background:var(--fnirs);"></div>
+            <span class="conf-val-lbl" data-clbl="${i}" style="color:var(--fnirs);">${r.naiveLabel}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    CONF_ROWS.forEach((r, i) => {
+      const bar = confStage.querySelector(`[data-cbar="${i}"]`);
+      const lbl = confStage.querySelector(`[data-clbl="${i}"]`);
+      const scores = confStage.querySelector(`[data-cscores="${i}"]`);
+      const val = isFixed ? r.fixedShortcut : r.naiveShortcut;
+      if (bar) {
+        bar.style.width = `${(val * 0.72).toFixed(1)}%`;
+        bar.style.backgroundColor = isFixed ? "#2fd3bb" : "#fb9a50";
+      }
+      if (lbl) {
+        lbl.textContent = isFixed ? r.fixedLabel : r.naiveLabel;
+        lbl.style.color = isFixed ? "#7ff4e3" : "#fb9a50";
+      }
+      if (scores) {
+        if (isFixed && r.ubm !== null) {
+          scores.style.opacity = "1";
+          scores.innerHTML = `<span style="color:var(--ieeg); font-weight:800;">UBM ${r.ubm}%</span> · <span style="color:var(--meg); font-weight:800;">Best (${r.bestName}) ${r.best}%</span>`;
+        } else {
+          scores.style.opacity = "0.45";
+          scores.innerHTML = r.ubm !== null ? `<span class="cite">Real fMRI models revealed on Fixed Splits →</span>` : `<span class="cite">Timing cheat only</span>`;
+        }
+      }
+    });
+  }
+
+  renderConfStage();
+  document.getElementById("conf-mode-tabs")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-cmode]");
+    if (!btn) return;
+    confMode = btn.dataset.cmode;
+    document.querySelectorAll("#conf-mode-tabs .tab-btn").forEach((b) => b.classList.toggle("is-on", b === btn));
+    renderConfStage();
   });
 
   /* ========================================================================
@@ -724,6 +1028,7 @@
     const corpusWrap = document.getElementById("corpus-bars");
     const corpusBarsPane = document.getElementById("corpus-bars-pane");
     const corpusFig1Pane = document.getElementById("corpus-fig1-pane");
+    const corpusExplainer = document.getElementById("corpus-explainer");
     const CORPUS_ORDER = ["ieeg", "eeg", "fmri", "meg", "fnirs"];
     let corpusMode = "hours";
 
@@ -747,12 +1052,12 @@
         }).join("");
 
         const rightText = corpusMode === "hours"
-          ? `<strong style="color:${meta.color};font-size:15px;">${(info.hours / 1000).toFixed(1)}k h</strong><div class="cite">${info.n} studies · ${(info.subjects / 1000).toFixed(1)}k subj · ${info.tb} TB</div>`
-          : `<strong style="color:${meta.color};font-size:15px;">${meta.batchShare}% of batches</strong><div class="cite">was ${(info.hours / 1130.67).toFixed(1)}% of raw hours</div>`;
+          ? `<strong style="color:${meta.color};font-size:17.5px;">${(info.hours / 1000).toFixed(1)}k h</strong><div class="cite" style="font-size:14px;">${info.n} studies · ${(info.subjects / 1000).toFixed(1)}k subj · ${info.tb} TB</div>`
+          : `<strong style="color:${meta.color};font-size:17.5px;">${meta.batchShare}% of batches</strong><div class="cite" style="font-size:14px;">was ${(info.hours / 1130.67).toFixed(1)}% of raw hours</div>`;
 
         return `
           <div class="corpus-row">
-            <div style="font-weight:700;font-size:15px;color:${meta.color};">${meta.name}</div>
+            <div style="font-weight:800;font-size:18px;color:${meta.color};">${meta.name}</div>
             <div class="corpus-bar-wrap">
               <div style="width:${pct.toFixed(1)}%;display:flex;gap:2px;height:100%;transition:width 520ms cubic-bezier(0.23,1,0.32,1);">${segHtml}</div>
             </div>
@@ -760,6 +1065,16 @@
           </div>
         `;
       }).join("");
+
+      if (corpusExplainer) {
+        if (corpusMode === "batch") {
+          corpusExplainer.className = "callout-strip good stagger";
+          corpusExplainer.innerHTML = `<span><strong>How h<sup>1/4</sup> temperature resampling works (Table S5; cf. Conneau &amp; Lample 2019):</strong> Not augmentation — rare MEG/fNIRS windows are <strong>drawn more often</strong> (each time with a fresh random 75% mask &amp; channel subset) and weighted proportionally in the loss, lifting stimuli from <strong>3% → 25%</strong> of batches!</span>`;
+        } else {
+          corpusExplainer.className = "callout-strip stagger";
+          corpusExplainer.innerHTML = `<span><strong>Massive raw imbalance:</strong> iEEG + EEG make up <strong>91.5%</strong> of all public hours, while MEG (1.4%) &amp; fNIRS (1.3%) barely show up — press <strong>→</strong> to see how UBM rebalances batches.</span>`;
+        }
+      }
     }
     renderCorpus();
     document.getElementById("corpus-tabs")?.addEventListener("click", (e) => {
@@ -795,9 +1110,9 @@
         const drop = ((1 - endArr[4] / endArr[0]) * 100).toFixed(1);
         const active = dev === activeScaleDev;
         return `
-          <button data-sdev="${dev}" style="appearance:none;border:1px solid ${active ? meta.color : "var(--border)"};background:${active ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.03)"};border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;color:var(--ink);font-family:inherit;transition:all 160ms ease;">
-            <span style="font-weight:700;color:${meta.color};font-size:14px;">${meta.name}</span>
-            <span style="font-size:12.5px;color:var(--ink-2);">Loss −<strong>${drop}%</strong> · <strong style="color:#fff;">R² = ${r2.toFixed(3)}</strong></span>
+          <button data-sdev="${dev}" style="appearance:none;border:1px solid ${active ? meta.color : "var(--border)"};background:${active ? "rgba(255,255,255,0.09)" : "rgba(255,255,255,0.03)"};border-radius:10px;padding:8px 13px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;color:var(--ink);font-family:inherit;transition:all 160ms ease;">
+            <span style="font-weight:800;color:${meta.color};font-size:15.5px;">${meta.name}</span>
+            <span style="font-size:14.5px;color:var(--ink-2);">Loss −<strong>${drop}%</strong> · <strong style="color:#fff;">R² = ${r2.toFixed(3)}</strong></span>
           </button>
         `;
       }).join("");
@@ -829,7 +1144,7 @@
       const minY = Math.min(...endVals) - (Math.max(...endVals) - Math.min(...endVals)) * 0.25;
       const maxY = Math.max(...endVals) + (Math.max(...endVals) - Math.min(...endVals)) * 0.95;
 
-      const W = 680, H = 330, pad = { l: 58, r: 30, t: 24, b: 44 };
+      const W = 680, H = 330, pad = { l: 64, r: 30, t: 24, b: 48 };
       const sx = (lx) => pad.l + ((lx - minX) / (maxX - minX)) * (W - pad.l - pad.r);
       const sy = (y) => H - pad.b - ((y - minY) / (maxY - minY)) * (H - pad.t - pad.b);
 
@@ -837,17 +1152,17 @@
       [17, 18, 19].forEach((exp) => {
         const x = sx(exp);
         if (x > pad.l && x < W - pad.r) {
-          svg += `<line x1="${x}" y1="${pad.t}" x2="${x}" y2="${H - pad.b}" stroke="rgba(255,255,255,0.07)" />`;
-          svg += `<text x="${x}" y="${H - pad.b + 20}" fill="#7985a0" font-size="11.5" text-anchor="middle">10^${exp} FLOPs</text>`;
+          svg += `<line x1="${x}" y1="${pad.t}" x2="${x}" y2="${H - pad.b}" stroke="rgba(255,255,255,0.08)" />`;
+          svg += `<text x="${x}" y="${H - pad.b + 24}" fill="#cbd5e1" font-size="14" font-weight="600" text-anchor="middle">10^${exp} FLOPs</text>`;
         }
       });
       for (let i = 0; i <= 4; i++) {
         const val = minY + (i / 4) * (maxY - minY);
         const y = sy(val);
-        svg += `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="rgba(255,255,255,0.07)" />`;
-        svg += `<text x="${pad.l - 10}" y="${y + 4}" fill="#7985a0" font-size="11" text-anchor="end">${val.toFixed(2)}</text>`;
+        svg += `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="rgba(255,255,255,0.08)" />`;
+        svg += `<text x="${pad.l - 10}" y="${y + 5}" fill="#cbd5e1" font-size="13.5" font-weight="600" text-anchor="end">${val.toFixed(2)}</text>`;
       }
-      svg += `<text x="16" y="${H / 2}" fill="#7985a0" font-size="11.5" text-anchor="middle" transform="rotate(-90 16 ${H / 2})">Held-out Validation Loss</text>`;
+      svg += `<text x="16" y="${H / 2}" fill="#e2e8f0" font-size="14.5" font-weight="700" text-anchor="middle" transform="rotate(-90 16 ${H / 2})">Held-out Validation Loss</text>`;
 
       sizes.forEach((sz, si) => {
         const fl = vl.flops[sz].slice(startIdx);
@@ -856,7 +1171,7 @@
           const yClamped = Math.min(maxY, cv[i]);
           return `${sx(Math.log10(f)).toFixed(1)},${sy(yClamped).toFixed(1)}`;
         }).join(" ");
-        svg += `<polyline points="${pts}" fill="none" stroke="${meta.color}" stroke-width="${1.4 + si * 0.25}" stroke-opacity="${(0.28 + si * 0.14).toFixed(2)}" />`;
+        svg += `<polyline points="${pts}" fill="none" stroke="${meta.color}" stroke-width="${1.6 + si * 0.28}" stroke-opacity="${(0.32 + si * 0.14).toFixed(2)}" />`;
       });
 
       const endLogX = sizes.map((sz) => Math.log10(vl.flops[sz][vl.flops[sz].length - 1]));
@@ -872,14 +1187,14 @@
         const y = Math.pow(10, intercept + slope * lx);
         fitPts.push(`${sx(lx).toFixed(1)},${sy(y).toFixed(1)}`);
       }
-      svg += `<polyline points="${fitPts.join(" ")}" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2" stroke-dasharray="6 5" />`;
+      svg += `<polyline points="${fitPts.join(" ")}" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.4" stroke-dasharray="7 5" />`;
 
       sizes.forEach((sz, si) => {
         const x = sx(endLogX[si]);
         const y = sy(endVals[si]);
-        svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${5.5 + si * 0.7}" fill="${meta.color}" stroke="#05070d" stroke-width="2.2" />`;
-        svg += `<text x="${x.toFixed(1)}" y="${(y + 20).toFixed(1)}" fill="#f5f7fc" font-size="11.5" font-weight="700" text-anchor="middle">${sz}</text>`;
-        svg += `<text x="${x.toFixed(1)}" y="${(y + 33).toFixed(1)}" fill="#7985a0" font-size="10" text-anchor="middle">${paramLabels[si]}</text>`;
+        svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${6.2 + si * 0.75}" fill="${meta.color}" stroke="#05070d" stroke-width="2.2" />`;
+        svg += `<text x="${x.toFixed(1)}" y="${(y + 22).toFixed(1)}" fill="#ffffff" font-size="13.5" font-weight="800" text-anchor="middle">${sz}</text>`;
+        svg += `<text x="${x.toFixed(1)}" y="${(y + 37).toFixed(1)}" fill="#cbd5e1" font-size="12" font-weight="600" text-anchor="middle">${paramLabels[si]}</text>`;
       });
 
       scaleSvg.innerHTML = svg;
@@ -925,12 +1240,12 @@
         const sign = val >= 0 ? "+" : "";
         const isNeg = val < 0;
         return `
-          <div style="display:grid; grid-template-columns:48px 1fr 58px; align-items:center; gap:8px; font-size:13px;">
-            <span style="font-weight:700;color:${color};">${name}</span>
-            <div style="height:18px;background:rgba(255,255,255,0.05);border-radius:6px;overflow:hidden;">
-              <div style="height:100%;width:${w.toFixed(1)}%;background:${isNeg ? "#64748b" : color};opacity:${sig ? 0.95 : 0.45};border-radius:6px;"></div>
+          <div style="display:grid; grid-template-columns:68px 1fr 78px; align-items:center; gap:12px; font-size:17px;">
+            <span style="font-weight:800;color:${color};">${name}</span>
+            <div style="height:26px;background:rgba(255,255,255,0.07);border-radius:8px;overflow:hidden;">
+              <div style="height:100%;width:${w.toFixed(1)}%;background:${isNeg ? "#64748b" : color};opacity:${sig ? 0.96 : 0.48};border-radius:8px;"></div>
             </div>
-            <span style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:${sig ? "#fff" : "var(--ink-3)"};">${sign}${val.toFixed(1)}${sig ? "*" : ""}</span>
+            <span style="text-align:right;font-weight:800;font-variant-numeric:tabular-nums;color:${sig ? "#fff" : "var(--ink-2)"};">${sign}${val.toFixed(1)}${sig ? "*" : ""}</span>
           </div>
         `;
       }).join("");
@@ -1000,10 +1315,10 @@
       const container = document.getElementById("dom-heatmap");
       if (!container) return;
       const shortHeaders = ["Vis", "Aud/L", "Mot", "Exec", "State", "Clin", "Trait"];
-      let html = `<div class="dom-grid"><div></div>${shortHeaders.map((h) => `<div style="text-align:center;font-size:11px;font-weight:700;color:var(--ink-3);">${h}</div>`).join("")}`;
+      let html = `<div class="dom-grid"><div></div>${shortHeaders.map((h) => `<div style="text-align:center;font-size:13.5px;font-weight:800;color:var(--ink-2);">${h}</div>`).join("")}`;
       DEV_ORDER.forEach((dev) => {
         const meta = DEV_META[dev];
-        html += `<div style="font-weight:700;font-size:13px;color:${meta.color};">${meta.name}</div>`;
+        html += `<div style="font-weight:800;font-size:15.5px;color:${meta.color};">${meta.name}</div>`;
         DATA.cells[dev].forEach((c, ci) => {
           const cls = c.rank === 1 ? "r1" : c.rank <= 3 ? "r23" : "r4p";
           const picked = dev === pickedHeatDev && ci === pickedHeatIdx ? " is-picked" : "";
@@ -1317,31 +1632,16 @@
     if (!btn) return;
     document.querySelectorAll("#bpd-bench-tabs .tab-btn").forEach((b) => b.classList.toggle("is-on", b === btn));
     const img = document.getElementById("bpd-bench-img");
+    const card = document.getElementById("bpd-bench-card");
     if (!img) return;
     if (btn.dataset.bbench === "radar") {
       img.src = "assets/figs/bpd_fig3_radar.png";
       img.alt = "17-metric long-form reconstruction benchmark radars (BPD Figure 3)";
+      if (card) { card.classList.add("is-tight"); card.style.flex = ""; }
     } else {
       img.src = "assets/figs/bpd_fig3_full.png";
       img.alt = "Full 17-metric bar breakdown with oracle ceiling (BPD Figure 3)";
-    }
-  });
-
-  document.getElementById("comp-tabs")?.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-cview]");
-    if (!btn) return;
-    document.querySelectorAll("#comp-tabs .tab-btn").forEach((b) => b.classList.toggle("is-on", b === btn));
-    const img = document.getElementById("comp-fig-img");
-    const cap = document.getElementById("comp-caption");
-    if (!img || !cap) return;
-    if (btn.dataset.cview === "lite") {
-      img.src = "assets/figs/ubm_figS12_lite.png";
-      img.alt = "NeuralBench Lite suites correlation with NeuralBench-Extended (Figure S12)";
-      cap.innerHTML = `<span><strong>NeuralBench-Lite (7 datasets/device, Fig. S12):</strong> Uses just <strong>2–3%</strong> of the compute on EEG/MEG/iEEG (23% on fMRI) while tracking full NeuralBench-Extended rankings at Spearman <strong>ρ = 0.94 (EEG), 0.97 (MEG), 0.98 (fMRI)</strong> — plus all 5 Colab tutorials run on a <strong>CPU in minutes</strong>!</span>`;
-    } else {
-      img.src = "assets/figs/ubm_figS2_compute.png";
-      img.alt = "Full NeuralBench storage footprint and GPU-hour compute budgets (Figure S2)";
-      cap.innerHTML = `<span><strong>Full NeuralBench footprint (Fig. S2):</strong> Raw fMRI dominates disk (~141 TB across 63 studies), and benchmarking all 60 baselines takes 3.7k–11.3k GPU-h — whereas pretraining <strong>UBM Large (308M)</strong> itself took just <strong>590 H100 GPU-h (73 h on 8 GPUs)</strong>!</span>`;
+      if (card) { card.classList.remove("is-tight"); card.style.flex = "1"; card.style.minHeight = "0"; }
     }
   });
 
